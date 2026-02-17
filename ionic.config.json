@@ -1,0 +1,7 @@
+{
+  "name": "bist-portfolio",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}
