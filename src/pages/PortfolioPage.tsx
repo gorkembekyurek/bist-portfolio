@@ -176,6 +176,9 @@ const PortfolioPage: React.FC = () => {
     (sum, h) => sum + ((h.dailyChange ?? 0) * h.quantity),
     0
   );
+  // Yesterday's closing value is today's value minus today's change.
+  const previousValue = totalValue - totalDailyChange;
+  const totalDailyChangePct = previousValue > 0 ? (totalDailyChange / previousValue) * 100 : null;
 
   const formatMoney = (val: number) =>
     val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -231,9 +234,12 @@ const PortfolioPage: React.FC = () => {
               <span className={`summary-value-big ${pnlClass(totalDailyChange)}`}>
                 {completeDaily ? `${pnlSign(totalDailyChange)}${formatMoney(totalDailyChange)} ₺` : '—'}
               </span>
+              <span className={`summary-pct ${pnlClass(totalDailyChange)}`}>
+                {completeDaily && totalDailyChangePct !== null ? `(${pnlSign(totalDailyChangePct)}${totalDailyChangePct.toFixed(2)}%)` : ''}
+              </span>
             </div>}
           </div>
-          <div className="summary-row"><div className="summary-item"><span className="summary-label">Satışlardan gerçekleşen K/Z</span><span className="summary-value">{formatMoney(realizedPnl)} ₺</span></div></div>
+          <div className="summary-row"><div className="summary-item"><span className="summary-label">Satışlardan gerçekleşen K/Z</span><span className={`summary-value ${pnlClass(realizedPnl)}`}>{pnlSign(realizedPnl)}{formatMoney(realizedPnl)} ₺</span></div></div>
         </div>
         <div className="portfolio-shortcuts"><IonButton fill="clear" onClick={() => history.push('/performance', { fromPortfolio: true })}>Performans grafiği <IonIcon slot="end" icon={chevronForwardOutline}/></IonButton><IonButton fill="clear" routerLink="/transactions">İşlem geçmişi / CSV <IonIcon slot="end" icon={chevronForwardOutline}/></IonButton></div>
 
