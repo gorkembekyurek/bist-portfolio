@@ -1,0 +1,72 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+test('HTTP: auth, portfolio CRUD, import rollback, isolation and session revocation', { timeout: 20000 }, async t => {
+  const child = spawn(process.execPath, [path.join(__dirname, 'index.js')], {
+    env: { ...process.env, PORT: '0', HOST: '127.0.0.1', DB_PATH: ':memory:', JWT_SECRET: 'integration-test-only-key-not-for-production', DISABLE_IPO_SCAN: '1' },
+    stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
+  });
+  t.after(() => child.kill());
+  const port = await new Promise((resolve, reject) => {
+    let output = '';
+    child.stdout.on('data', chunk => { output += chunk; const m = output.match(/localhost:(\d+)/); if (m) resolve(m[1]); });
+    child.once('error', reject);
+    child.once('exit', code => reject(new Error(`Test API exited: ${code}`)));
+    child.stderr.on('data', () => {});
+  });
+  const base = `http://127.0.0.1:${port}`;
+  const request = async (route, method = 'GET', body, token) => {
+    const res = await fetch(base + route, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    return { status: res.status, data: await res.json() };
+  };
+  const account = { email: 'test@example.test', firstName: 'Test', lastName: 'User', password: 'SafeTest123' };
+  assert.equal((await request('/api/portfolio')).status, 401);
+  assert.equal((await request('/api/auth/register', 'POST', { ...account, password: '1234' })).status, 400);
+  const login = await request('/api/auth/register', 'POST', account);
+  assert.equal(login.status, 201);
+  const token = login.data.token;
+  const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+  assert.ok(claims.exp > claims.iat);
+  const buy = { symbol: 'THYAO', type: 'buy', date: '2026-01-05', quantity: 10, price: 100, fee: 1 };
+  const created = await request('/api/portfolio/transactions', 'POST', buy, token);
+  assert.equal(created.data.holdings[0].quantity, 10);
+  const id = created.data.transactions[0].id;
+  const bad = await request('/api/portfolio/import', 'POST', { transactions: [buy, { ...buy, type: 'sell', quantity: 100 }] }, token);
+  assert.equal(bad.status, 400);
+  assert.equal((await request('/api/portfolio', 'GET', null, token)).data.transactions.length, 1);
+  const other = await request('/api/auth/register', 'POST', { ...account, email: 'other@example.test' });
+  assert.equal((await request(`/api/portfolio/transactions/${id}`, 'DELETE', null, other.data.token)).status, 404);
+  assert.equal((await request('/api/data/holdings', 'PUT', { data: [] }, token)).status, 409);
+  const edited = await request(`/api/portfolio/transactions/${id}`, 'PUT', { ...buy, price: 200 }, token);
+  assert.equal(edited.data.holdings[0].avgBuyPrice, 200.1);
+  const portfolios = await request('/api/portfolios','GET',null,token);
+  const portfolioId = portfolios.data.data[0].id;
+  assert.equal((await request(`/api/portfolios/${portfolioId}`,'PATCH',{name:'Ana portföy'},token)).data.name,'Ana portföy');
+  assert.equal((await request(`/api/portfolios/${portfolioId}`,'PATCH',{name:'Other'},other.data.token)).status,404);
+  const single = await request('/api/transactions','POST',{...buy,symbol:'GARAN'},token);
+  assert.equal(single.status,201);
+  assert.equal(single.data.symbol,'GARAN');
+  assert.equal(single.data.transactions,undefined);
+  assert.equal((await request(`/api/transactions/${single.data.id}`,'GET',null,other.data.token)).status,404);
+  assert.equal((await request('/api/positions','GET',null,token)).data.data.length,2);
+  assert.equal((await request(`/api/transactions/${single.data.id}`,'DELETE',null,token)).data.deleted,true);
+  const alarm = await request('/api/alerts','POST',{symbol:'THYAO',type:'price_target',direction:'above',targetValue:300},token);
+  assert.equal(alarm.status,201);
+  const alertId = alarm.data.id;
+  assert.equal((await request(`/api/alerts/${alertId}`,'PATCH',{enabled:false},other.data.token)).status,404);
+  assert.equal((await request(`/api/alerts/${alertId}`,'PATCH',{targetValue:350,version:1},token)).data.version,2);
+  assert.equal((await request(`/api/alerts/${alertId}`,'PATCH',{enabled:false,version:1},token)).status,409);
+  assert.equal((await request(`/api/alerts/${alertId}/fire`,'POST',{},token)).data.claimed,true);
+  assert.equal((await request(`/api/alerts/${alertId}/fire`,'POST',{},token)).data.claimed,false);
+  assert.equal((await request('/api/data/alerts','GET',null,token)).data.data.length,1);
+  assert.equal((await request(`/api/alerts/${alertId}`,'DELETE',null,token)).data.deleted,true);
+  await request('/api/watchlist','POST',{symbol:'THYAO'},token);
+  assert.deepEqual((await request('/api/watchlist','GET',null,token)).data.data,['THYAO']);
+  assert.deepEqual((await request('/api/watchlist','GET',null,other.data.token)).data.data,[]);
+  const password = await request('/api/auth/password', 'PUT', { currentPassword: account.password, newPassword: 'AnotherSafe123' }, token);
+  assert.equal(password.status, 200);
+  assert.equal((await request('/api/portfolio', 'GET', null, token)).status, 401);
+  assert.equal((await request('/api/portfolio', 'GET', null, password.data.token)).status, 200);
+  assert.equal((await request(`/api/portfolio/transactions/${id}`, 'DELETE', null, password.data.token)).data.holdings.length, 0);
+});

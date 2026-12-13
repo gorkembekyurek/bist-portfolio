@@ -1,0 +1,12 @@
+import { Portfolio, TradeInput, Transaction, Performance } from '../models/Transaction';
+import { Holding } from '../models/Holding';
+import { api } from './api';
+type TransactionRecord = Omit<Transaction, 'realizedPnl'>;
+export const loadPortfolio = () => api<Portfolio>('/api/portfolio');
+export const loadHoldings = async () => (await api<{data: Holding[]}>('/api/positions')).data;
+export const getTransaction = (id: string) => api<TransactionRecord>('/api/transactions/' + encodeURIComponent(id));
+export const addTransaction = (trade: TradeInput) => api<TransactionRecord>('/api/transactions', { method: 'POST', body: JSON.stringify(trade) });
+export const updateTransaction = (id: string, trade: TradeInput) => api<TransactionRecord>('/api/transactions/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(trade) });
+export const deleteTransaction = async (id: string) => { await api('/api/transactions/' + encodeURIComponent(id), { method: 'DELETE' }); return loadPortfolio(); };
+export const importTransactions = async (transactions: TradeInput[]) => { await api('/api/transactions/import', { method: 'POST', body: JSON.stringify({ transactions }) }); return loadPortfolio(); };
+export const loadPerformance = () => api<Performance>('/api/portfolio/performance');

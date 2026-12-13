@@ -29,3 +29,12 @@ yarn-error.log*
 
 # Optional eslint cache
 .eslintcache
+.env
+server/.jwt-secret
+server/*.db
+server/*.db-*
+server/node_modules/
+server/test-output/
+server/backups/
+cypress/screenshots/
+cypress/videos/

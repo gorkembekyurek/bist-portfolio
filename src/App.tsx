@@ -1,7 +1,36 @@
+import { useEffect, useState } from 'react';
 import { Redirect, Route } from 'react-router-dom';
-import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
+import {
+  IonApp,
+  IonRouterOutlet,
+  IonTabs,
+  IonTabBar,
+  IonTabButton,
+  IonIcon,
+  IonLabel,
+  IonSpinner,
+  setupIonicReact,
+} from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import Home from './pages/Home';
+import { walletOutline, eyeOutline, settingsOutline, searchOutline, receiptOutline } from 'ionicons/icons';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AppSettingsProvider } from './contexts/AppSettingsContext';
+import { addDynamicSymbols } from './data/symbols';
+import { fetchDynamicIPOs } from './services/ipoService';
+import PortfolioPage from './pages/PortfolioPage';
+import EditHoldingPage from './pages/EditHoldingPage';
+import WatchlistPage from './pages/WatchlistPage';
+import SettingsPage from './pages/SettingsPage';
+import ProfileSettingsPage from './pages/ProfileSettingsPage';
+import AppSettingsPage from './pages/AppSettingsPage';
+import StockDetailPage from './pages/StockDetailPage';
+import SearchPage from './pages/SearchPage';
+import LoginPage from './pages/LoginPage';
+import TransactionsPage from './pages/TransactionsPage';
+import PerformancePage from './pages/PerformancePage';
+import AlertMonitor from './components/AlertMonitor';
+import TabBarScrollBehavior from './components/TabBarScrollBehavior';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -27,27 +56,131 @@ import '@ionic/react/css/display.css';
  */
 
 /* import '@ionic/react/css/palettes/dark.always.css'; */
-/* import '@ionic/react/css/palettes/dark.class.css'; */
-import '@ionic/react/css/palettes/dark.system.css';
+import '@ionic/react/css/palettes/dark.class.css';
+/* import '@ionic/react/css/palettes/dark.system.css'; */
 
 /* Theme variables */
 import './theme/variables.css';
+import './theme/design.css';
 
 setupIonicReact();
 
-const App: React.FC = () => (
-  <IonApp>
+const AppContent: React.FC = () => {
+  const { user, loading } = useAuth();
+  const [symbolsLoaded, setSymbolsLoaded] = useState(false);
+
+  useEffect(() => {
+    fetchDynamicIPOs().then(addDynamicSymbols).finally(() => setSymbolsLoaded(true));
+  }, []);
+
+  if (loading || (user && !symbolsLoaded)) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100vh',
+          background: '#1a2a6c',
+        }}
+      >
+        <IonSpinner name="crescent" color="light" style={{ width: 40, height: 40 }} />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <IonReactRouter>
+        <IonRouterOutlet>
+          <Route path="/login">
+            <LoginPage />
+          </Route>
+          <Route>
+            <Redirect to="/login" />
+          </Route>
+        </IonRouterOutlet>
+      </IonReactRouter>
+    );
+  }
+
+  return (
     <IonReactRouter>
+      <TabBarScrollBehavior />
       <IonRouterOutlet>
-        <Route exact path="/home">
-          <Home />
-        </Route>
-        <Route exact path="/">
-          <Redirect to="/home" />
-        </Route>
+        <Route
+          path="/"
+          render={() => (
+            <IonTabs>
+              <IonRouterOutlet>
+                <Route exact path="/profile-settings"><ProfileSettingsPage /></Route>
+                <Route exact path="/app-settings"><AppSettingsPage /></Route>
+                <Route exact path="/transactions"><TransactionsPage /></Route>
+                <Route exact path="/performance"><PerformancePage /></Route>
+                <Route exact path="/portfolio">
+                  <PortfolioPage />
+                </Route>
+                <Route exact path="/watchlist">
+                  <WatchlistPage />
+                </Route>
+                <Route exact path="/search">
+                  <SearchPage />
+                </Route>
+                <Route exact path="/settings">
+                  <SettingsPage />
+                </Route>
+                <Route exact path="/stock/:symbol">
+                  <StockDetailPage />
+                </Route>
+                <Route exact path="/add">
+                  <EditHoldingPage />
+                </Route>
+                <Route exact path="/edit/:id">
+                  <EditHoldingPage />
+                </Route>
+                <Redirect exact from="/" to="/portfolio" />
+              </IonRouterOutlet>
+
+              <IonTabBar slot="bottom" className="floating-tab-bar">
+                <IonTabButton tab="portfolio" href="/portfolio">
+                  <IonIcon icon={walletOutline} />
+                  <IonLabel>Portföy</IonLabel>
+                </IonTabButton>
+                <IonTabButton tab="search" href="/search">
+                  <IonIcon icon={searchOutline} />
+                  <IonLabel>Ara</IonLabel>
+                </IonTabButton>
+                <IonTabButton tab="transactions" href="/transactions"><IonIcon icon={receiptOutline} /><IonLabel>İşlemler</IonLabel></IonTabButton>
+                <IonTabButton tab="watchlist" href="/watchlist">
+                  <IonIcon icon={eyeOutline} />
+                  <IonLabel>Takip</IonLabel>
+                </IonTabButton>
+                <IonTabButton tab="settings" href="/settings">
+                  <IonIcon icon={settingsOutline} />
+                  <IonLabel>Ayarlar</IonLabel>
+                </IonTabButton>
+              </IonTabBar>
+            </IonTabs>
+          )}
+        />
       </IonRouterOutlet>
     </IonReactRouter>
-  </IonApp>
+  );
+};
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
+const App: React.FC = () => (
+  <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+    <IonApp>
+      <AppSettingsProvider>
+        <AuthProvider>
+          <AlertMonitor />
+          <AppContent />
+        </AuthProvider>
+      </AppSettingsProvider>
+    </IonApp>
+  </GoogleOAuthProvider>
 );
 
 export default App;

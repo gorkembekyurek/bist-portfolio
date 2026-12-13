@@ -1,0 +1,243 @@
+/* ===== Form ===== */
+.form-list {
+  margin-bottom: 16px;
+}
+
+.field-error {
+  display: block;
+  padding: 4px 16px 8px;
+}
+
+/* ===== Hisse Seçimi ===== */
+.popular-symbols {
+  padding: 8px 0;
+}
+
+.symbol-search {
+  --border-radius: 12px;
+  padding: 0 !important;
+  margin-bottom: 8px;
+}
+
+.category-segment {
+  margin-bottom: 10px;
+}
+
+.category-segment ion-segment-button {
+  --indicator-height: 3px;
+  font-size: 11px;
+  min-height: 44px;
+  text-transform: none;
+}
+
+.category-segment ion-segment-button ion-icon {
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+
+.category-segment ion-segment-button ion-label {
+  font-size: 11px;
+  margin-top: 0;
+}
+
+.symbol-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.symbol-chip-item {
+  height: auto !important;
+  padding: 6px 10px;
+}
+
+.symbol-chip-item[color="primary"] .chip-code,
+.symbol-chip-item[color="primary"] .chip-name {
+  color: #ffffff;
+}
+
+.chip-content {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.chip-code {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.chip-name {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.no-result-hint {
+  text-align: center;
+  padding: 8px 16px;
+  color: var(--ion-color-medium);
+  font-size: 13px;
+}
+
+.no-result-hint p {
+  margin: 0;
+}
+
+/* ===== Alım Türü Seçimi ===== */
+.buy-mode-section {
+  margin: 12px 0;
+}
+
+.buy-mode-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ion-color-medium);
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.buy-mode-options {
+  display: flex;
+  gap: 8px;
+}
+
+.buy-mode-card {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--ion-color-light-shade);
+  background: var(--ion-color-light);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.buy-mode-card.active {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.buy-mode-icon {
+  font-size: 22px;
+  color: var(--ion-color-medium);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.buy-mode-card.active .buy-mode-icon {
+  color: var(--ion-color-primary);
+}
+
+.buy-mode-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.buy-mode-card-text strong {
+  font-size: 13px;
+  color: var(--ion-text-color);
+}
+
+.buy-mode-card-text span {
+  font-size: 11px;
+  color: var(--ion-color-medium);
+}
+
+.buy-mode-price {
+  font-weight: 700;
+  color: var(--ion-color-success) !important;
+  margin-top: 4px;
+}
+
+/* ===== Güncel Fiyat Barı ===== */
+.live-price-bar {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ion-color-light);
+  border: 1px solid var(--ion-color-light-shade);
+}
+
+.live-price-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-price-label {
+  font-size: 13px;
+  color: var(--ion-color-medium);
+  font-weight: 500;
+}
+
+.live-price-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ion-color-success);
+}
+
+.live-price-info ion-button {
+  font-size: 11px;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  height: 28px;
+}
+
+.live-price-loading {
+  font-size: 13px;
+  color: var(--ion-color-medium);
+  font-style: italic;
+}
+
+.live-price-unavailable {
+  font-size: 13px;
+  color: var(--ion-color-warning);
+}
+
+/* ===== Kayıt Özeti ===== */
+.preview-box {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--ion-color-light);
+  border: 1px solid var(--ion-color-light-shade);
+}
+
+.preview-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ion-color-primary);
+  margin-bottom: 12px;
+}
+
+.preview-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.preview-row span {
+  color: var(--ion-color-medium);
+}
+
+.preview-row strong {
+  color: var(--ion-text-color);
+}
+
+/* ===== Kaydet Butonu ===== */
+.save-button {
+  margin-top: 16px;
+  --border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
