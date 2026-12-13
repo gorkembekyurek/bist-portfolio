@@ -1,7 +1,7 @@
 # BİST Portföy: Proje İnceleme Raporu
 
 > İnceleme tarihi: 13 Aralık 2026
-> Kapsam: Proje klasöründeki mevcut kodun tamamı (frontend, sunucu, testler, yapılandırma ve Git durumu).
+> Kapsam: Proje klasöründeki mevcut kodun tamamı (frontend, sunucu, testler, yapılandırma ve Git durumu). Derleme, lint ve tüm test takımları çalıştırıldı (bkz. bölüm 5).
 > Ayrıntılı API ve veritabanı belgeleri için `docs/` klasörüne bakın. Bu rapor ise projenin şu anki durumunu, güçlü yönlerini ve dikkat edilmesi gereken noktaları özetler.
 
 ---
@@ -17,9 +17,9 @@
 | Mobil | Capacitor 8 (henüz Android/iOS platformu eklenmemiş) |
 | Kimlik doğrulama | E-posta/şifre (bcrypt + JWT) ve isteğe bağlı Google ile giriş |
 | Fiyat verisi | Yahoo Finance (sunucu üzerinden vekil, 60 sn önbellek) |
-| Testler | Vitest (birim), `node --test` (sunucu), Cypress (uçtan uca) |
+| Testler | Vitest (birim), `node --test` (sunucu), Cypress (uçtan uca). **39 testin tamamı geçiyor.** |
 | Kod büyüklüğü | Yaklaşık 5.200 satır (testler dahil) |
-| Git | **Tek commit var ("Initial commit", 17 Şubat 2026). Uygulamanın neredeyse tamamı henüz commit edilmemiş.** |
+| Git | Kodun tamamı GitHub'da, `master` dalında (PR #1 ile birleştirildi). |
 
 ---
 
@@ -90,40 +90,78 @@ Ana tablolar: `users`, `portfolios`, `portfolio_transactions`, `portfolio_positi
 
 ---
 
-## 5. Dikkat Edilmesi Gereken Noktalar
+## 5. Test ve Derleme Sonuçları
 
-Önem sırasına göre listelenmiştir. Bunlar kod okunarak çıkarılmıştır. Uygulama bu inceleme sırasında çalıştırılmadı.
+13 Aralık 2026'da, Node.js 22.14.0 ile Windows 11 üzerinde çalıştırıldı. Tüm testler bellek içi ayrı bir veritabanı kullanır. Gerçek `server/portfolio.db` dosyasına dokunulmadı.
 
-### 5.1 Çok önemli: Kodun büyük kısmı Git'te değil
+| Adım | Komut | Sonuç |
+| --- | --- | --- |
+| Derleme | `npm run build` | ✅ Başarılı (17 sn). Büyük dosya uyarısı var (bkz. 5.2) |
+| Lint | `npm run lint` | ✅ 0 hata, 2 uyarı (bkz. 5.3) |
+| Birim testleri | `npm run test.unit -- --run` | ✅ **10 / 10** geçti (3 dosya) |
+| Sunucu testleri | `npm run test.server` | ✅ **21 / 21** geçti |
+| Uçtan uca testler | `npm run test.e2e` | ✅ **8 / 8** geçti (Cypress, Electron, 16 sn) |
+| **Toplam** | | **39 / 39 test geçti** |
 
-Git'te yalnızca Ionic şablonunun ilk hali var. **62 yeni dosya** (sunucunun tamamı, sayfaların çoğu, servisler, belgeler) ve 13 değiştirilmiş dosya henüz commit edilmemiş. Bilgisayara bir şey olursa bu çalışma kaybolur. Diğer bilgisayarlardan da erişilemez.
+### 5.1 Testlerin kapsadığı alanlar
 
-**Öneri:** Hemen commit edip GitHub'a gönderin. `.gitignore` zaten `.env`, `server/.jwt-secret`, veritabanı dosyalarını ve yedekleri dışarıda tutacak şekilde güncellenmiş. Gönderimden önce yine de `git status` ile kontrol edin.
+- **Birim (Vitest):** CSV ayrıştırma (`csv.test.ts`, 4 test), fiyat servisi (`priceService.test.ts`, 5 test), uygulamanın açılması (`App.test.tsx`, 1 test).
+- **Sunucu (`node --test`):** Maliyet ve K/Z hesabı, fazla satışın engellenmesi ve geri alınması, eski veriden taşıma, CSV aktarımında tümüyle geri alma, kullanıcılar arası veri izolasyonu, şifre değişince oturumların düşmesi, alarmların yalnızca bir kez tetiklenmesi, takip listesi.
+- **Uçtan uca (Cypress):** Masaüstü (1280×720) ve mobil (390×720) görünümlerde gerçek kullanıcı akışları: alış ekleme, fazla satışın reddedilmesi, kısmi satış ve düzenleme; CSV önizleme ve tekrar aktarımda mükerrerlerin atlanması; eksik fiyatlarda grafikte boşluk gösterilmesi; profil ayarlarının kaydedilmesi; sekme gezinmesi, geri kaydırma hareketi ve erişilebilirlik. Fiyatlar testte sabit yanıtlarla taklit edilir; gerçek Yahoo bağlantısı test edilmez. Ekran görüntüleri `cypress/screenshots/` altına kaydedilir (Git dışında).
 
-### 5.2 Performans grafiği tek sembol yüzünden tamamen boş kalabilir
+### 5.2 Derleme uyarısı: Ana JavaScript dosyası büyük
 
-`server/market.js` içindeki `buildPerformance`, herhangi bir gün için **tek bir sembolün** fiyatı eksikse o günün toplam değerini ve K/Z'sini `null` yapıyor. Bölünme bulunan semboller için fiyat listesi bilerek boş bırakıldığından, böyle bir hisse portföyde tutulduğu sürece **grafiğin tamamı boş** görünür. Yahoo'dan tek bir sembolün verisi gelmediğinde de aynısı olur. README'deki "bu sembol grafikten dışarıda bırakılır" ifadesi bu davranışla örtüşmüyor.
+Ana dosya sıkıştırılmadan yaklaşık **1 MB**, gzip ile yaklaşık **250 KB**. Vite, 500 KB üstü dosyalar için uyarı veriyor. Uygulamanın tamamı tek parça yükleniyor. Bu, özellikle mobilde ve yavaş bağlantıda ilk açılışı uzatır.
 
-**Öneri:** Ya sorunlu sembolü toplam hesaptan gerçekten çıkarın ve kullanıcıya bunu belirtin, ya da README'yi mevcut davranışa göre düzeltin.
+**Öneri:** Sayfaları `React.lazy` ile ayrı parçalara bölün. Örneğin hisse detayı ve performans sayfaları ilk açılışta gerekmiyor.
 
-### 5.3 Para değerleri ondalıklı sayı (REAL) olarak tutuluyor
+### 5.3 Lint uyarıları
+
+`AuthContext.tsx` ve `AppSettingsContext.tsx` dosyaları hem bileşen hem de yardımcı fonksiyon (hook) dışa aktarıyor. Bu yalnızca geliştirme sırasında "anlık yenileme" özelliğini etkiler, uygulamanın çalışmasına etkisi yoktur. İstenirse hook'lar ayrı dosyaya taşınarak giderilebilir.
+
+### 5.4 Testlerin kapsamadığı alanlar
+
+- Eksik fiyatta grafikte boşluk bırakılması test ediliyor. Ancak **bölünme bulunan bir hissenin portföyde uzun süre tutulması** durumu test edilmiyor (bkz. 6.1).
+- Google ile giriş, halka arz taraması (`ipoScraper.js`) ve gerçek Yahoo yanıtları test edilmiyor.
+- Alarm motorunun (`alertEngine.ts`) kendi birim testi yok.
+- Mobil cihazda (Capacitor) çalıştırma test edilmedi.
+
+---
+
+## 6. Dikkat Edilmesi Gereken Noktalar
+
+Önem sırasına göre listelenmiştir. 6.1 dışındakiler kod okunarak çıkarılmıştır.
+
+> Önceki sürümde en önemli madde olan "kodun büyük kısmı Git'te değil" sorunu çözüldü. Kodun tamamı GitHub'daki `master` dalına birleştirildi.
+
+### 6.1 Bölünme olan bir hisse performans grafiğini tamamen boşaltıyor (doğrulandı)
+
+`server/market.js` içindeki `buildPerformance`, herhangi bir gün için **tek bir sembolün** fiyatı eksikse o günün toplam değerini ve K/Z'sini `null` yapıyor. Bu **bilinçli bir tasarım**: Eksik fiyatı sıfır sayıp sahte bir "-%100 zarar" göstermek yerine grafikte boşluk bırakılıyor. Bu davranış hem sunucu testinde hem de uçtan uca testte doğrulanıyor. Kısa süreli veri kesintilerinde doğru yaklaşım budur.
+
+Sorun **bölünme (split) bulunan hisselerde** çıkıyor. Bu hisselerin fiyat listesi bilerek tamamen boş bırakılıyor. Böyle bir hisse portföyde tutulduğu sürece her gün "eksik" sayılıyor ve **grafiğin tamamı boş** görünüyor. Kullanıcı yalnızca "bu sembolün tarihsel değeri gösterilmedi" uyarısını görüyor; README de "bu sembol dışarıda bırakılır" diyor. Gerçekte ise dışarıda kalan yalnızca o sembol değil, grafiğin tamamı.
+
+**Doğrulama:** `buildPerformance` fonksiyonu doğrudan çağrılarak denendi. Portföyde fiyatı bilinen THYAO ve fiyat listesi boş ikinci bir sembol varken, üç günün üçünde de sonuç `pnl = null` çıktı.
+
+**Öneri:** Bölünme bulunan sembolleri tümüyle grafik hesabının dışında tutun (hem değerden hem yatırılan tutardan) ve grafiğin üstünde "X hissesi hariç" notu gösterin. Kısa süreli veri eksikliğindeki mevcut boşluk davranışını koruyun. Bu senaryo için bir sunucu testi ekleyin.
+
+### 6.2 Para değerleri ondalıklı sayı (REAL) olarak tutuluyor
 
 Fiyat, adet ve komisyon SQLite'ta `REAL` (kayan nokta) olarak saklanıyor. Kodda tolerans payları var ve kişisel kullanım için pratikte sorun çıkarmaz. Ancak çok sayıda işlemde kuruş düzeyinde yuvarlama farkları görülebilir. İleride kuruş bazında tamsayı veya ondalık kütüphanesi düşünülebilir.
 
-### 5.4 Mobil yayın öncesi yapılandırma
+### 6.3 Mobil yayın öncesi yapılandırma
 
 - `capacitor.config.ts` içinde `appId` hâlâ şablondaki `io.ionic.starter`. Mağazaya çıkmadan önce benzersiz bir kimlikle değiştirilmeli.
 - Android/iOS platform klasörleri henüz eklenmemiş.
 - Mobilde `/api` göreli adresleri çalışmaz. Uygulama içinde sunucunun tam adresinin yapılandırılması gerekecek.
 
-### 5.5 Küçük güvenlik ve sağlamlık notları
+### 6.4 Küçük güvenlik ve sağlamlık notları
 
 - **Oturum anahtarı `localStorage`'da** tutuluyor. Yaygın bir yöntem, ancak olası bir XSS açığında anahtar çalınabilir. Mevcut kodda tehlikeli HTML ekleme görülmedi.
 - **`POST /api/ipo-scan`**: Giriş yapmış her kullanıcı dış siteyi taramayı elle tetikleyebiliyor. Çok kullanıcılı yayında bu uç yalnızca yöneticiye açık olmalı veya hız sınırı eklenmeli.
 - **Hız sınırı bellekte** tutuluyor. Sunucu yeniden başlayınca sıfırlanır. Ters vekil arkasında Express'in `trust proxy` ayarı yapılmazsa tüm kullanıcılar aynı IP gibi görünür.
 - **Eski uyumluluk adresleri** (`/api/portfolio/...`, `/api/data/...`) hâlâ açık. Frontend yeni adreslere tamamen geçtiyse kaldırılabilir.
 
-### 5.6 Kod düzeni
+### 6.5 Kod düzeni
 
 - `server/index.js` (407 satır) kimlik doğrulama, rotalar, cron ve statik dosya sunumunu bir arada tutuyor. Rotaları ayrı dosyalara (`routes/auth.js` vb.) bölmek okunabilirliği artırır.
 - `ledger.js` ve rota tanımlarının bir kısmı çok sıkıştırılmış, tek satırlık yazılmış. Biçimlendirici (Prettier) kullanmak bakımı kolaylaştırır.
@@ -131,7 +169,7 @@ Fiyat, adet ve komisyon SQLite'ta `REAL` (kayan nokta) olarak saklanıyor. Kodda
 
 ---
 
-## 6. Çalıştırma (README'den özet)
+## 7. Çalıştırma (README'den özet)
 
 İlk kurulum:
 
@@ -164,10 +202,11 @@ npm run test.e2e
 
 ---
 
-## 7. Önerilen Sonraki Adımlar
+## 8. Önerilen Sonraki Adımlar
 
-1. **Tüm çalışmayı commit edip GitHub'a gönderin** (bkz. 5.1).
-2. Test komutlarını çalıştırıp hepsinin geçtiğini doğrulayın.
-3. Performans grafiğindeki eksik fiyat davranışını düzeltin veya belgeleyin (bkz. 5.2).
-4. Mobil yayın düşünülüyorsa `appId`'yi değiştirin, platformları ekleyin ve API adresini yapılandırın.
-5. İsteğe bağlı: `server/index.js`'i bölün, Prettier ekleyin, emtia listesini ortaklaştırın.
+1. **Bölünme olan hisselerin performans grafiğini boşaltmasını düzeltin** ve bunu yakalayan bir test ekleyin (bkz. 6.1).
+2. Mobil yayın düşünülüyorsa `appId`'yi değiştirin, platformları ekleyin ve API adresini yapılandırın (bkz. 6.3).
+3. Uygulama açılış süresini kısaltmak için sayfaları ayrı parçalara bölün (lazy loading) (bkz. 5.2).
+4. İsteğe bağlı: `server/index.js`'i bölün, Prettier ekleyin, emtia listesini ortaklaştırın.
+
+~~Tüm çalışmayı commit edip GitHub'a gönderin~~ ve ~~testleri çalıştırın~~: İkisi de tamamlandı.
