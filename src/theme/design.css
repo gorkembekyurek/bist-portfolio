@@ -215,6 +215,40 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .transactions-content .performance-back{margin-bottom:16px}
 
 
+/* Profit/loss colours shared by the ledger, performance and portfolio screens. */
+.pnl-profit{color:#15805f}
+.pnl-loss{color:#c94c59}
+.ion-palette-dark .pnl-profit{color:#76cbb0}
+.ion-palette-dark .pnl-loss{color:#f595a0}
+
+/* Numeric table columns line up on the right. */
+.ledger-table .num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Transaction type badges. */
+.trade-type{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.5;background:var(--ui-soft);color:var(--ion-color-medium)}
+.trade-type-buy{background:color-mix(in srgb,#15805f 14%,transparent);color:#15805f}
+.trade-type-sell{background:color-mix(in srgb,#c94c59 14%,transparent);color:#c94c59}
+.ion-palette-dark .trade-type-buy{background:color-mix(in srgb,#76cbb0 16%,transparent);color:#76cbb0}
+.ion-palette-dark .trade-type-sell{background:color-mix(in srgb,#f595a0 16%,transparent);color:#f595a0}
+
+/* CSV drop zone: the real file input covers the zone, so clicks and drops both work. */
+.csv-dropzone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:18px 0 0;padding:28px 20px;border:1.5px dashed color-mix(in srgb,var(--ion-color-medium) 55%,transparent);border-radius:14px;background:var(--ui-soft);text-align:center;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.csv-dropzone:hover,.csv-dropzone.is-dragging,.csv-dropzone:focus-within{border-color:var(--ion-color-primary);background:color-mix(in srgb,var(--ion-color-primary) 8%,var(--ui-soft))}
+.csv-dropzone ion-icon{font-size:30px;color:var(--ion-color-primary)}
+.csv-dropzone-title{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.csv-dropzone-hint{font-size:12px;color:var(--ion-color-medium)}
+.csv-dropzone input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.csv-dropzone.is-disabled{opacity:.6;cursor:default}
+.csv-dropzone.is-disabled input[type=file]{cursor:default}
+
+/* Performance chart heading with period buttons. */
+.chart-heading{justify-content:space-between;margin-top:0}
+.chart-heading h2{margin:0;font-size:19px;font-weight:600}
+.chart-heading ion-segment.range-segment{flex:0 0 auto;width:280px;--background:var(--ui-soft)}
+.range-segment ion-segment-button{min-width:0;font-size:12px;font-weight:600;--indicator-color:var(--ion-color-primary);--color:var(--ion-color-medium);--color-checked:var(--ion-color-primary-contrast,#fff)}
+@media(max-width:600px){.chart-heading ion-segment.range-segment{width:100%}}
+@media(prefers-reduced-motion:reduce){.csv-dropzone{transition:none}}
+
 /* Translucent navigation floats over the scrollable content. */
 ion-tab-bar.floating-tab-bar{position:absolute;bottom:0;left:0;right:0;z-index:20;height:calc(68px + env(safe-area-inset-bottom,0px));box-sizing:border-box;--background:transparent;background:color-mix(in srgb,var(--ion-card-background) 72%,transparent);backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);border-top:1px solid color-mix(in srgb,var(--ion-text-color) 9%,transparent);box-shadow:0 -4px 24px #00000004;transition:transform .22s ease,opacity .22s ease,visibility .22s;transform:translateY(0);opacity:1}
 .floating-tab-bar ion-tab-button{--background:transparent;--color:var(--ion-text-color);--color-selected:var(--ion-color-primary)}

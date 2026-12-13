@@ -168,7 +168,7 @@ describe('Portfolio transaction workflows', () => {
     cy.get('svg[role=img]').then(elements => { elements[0].scrollIntoView({ block: 'center' }); }).should('be.visible');
     cy.get('.chart-line').invoke('attr', 'd').should('match', /M.*M/);
     cy.contains('summary', 'Grafik verilerini göster').click();
-    cy.contains('td', '2026-01-06').parent().should('contain', 'THYAO').and('contain', '—');
+    cy.contains('td', '6 Oca 2026').parent().should('contain', 'THYAO').and('contain', '—');
     cy.screenshot('performance-desktop', { capture: 'viewport' });
   });
 });

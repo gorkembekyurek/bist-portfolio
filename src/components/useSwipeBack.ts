@@ -11,7 +11,8 @@ export function useSwipeBack() {
   };
   const startSwipe = (event: React.PointerEvent) => {
     swipeStart.current = null;
-    if (!event.isPrimary || event.button !== 0 || (event.target as HTMLElement).closest('button, ion-button, a, input, select, textarea, summary, .table-scroll')) return;
+    // File inputs are exempt: a drag never opens the file dialog, so the CSV drop zone can still start a back swipe.
+    if (!event.isPrimary || event.button !== 0 || (event.target as HTMLElement).closest('button, ion-button, a, input:not([type=file]), select, textarea, summary, .table-scroll')) return;
     swipeStart.current = { x: event.clientX, y: event.clientY, time: Date.now(), id: event.pointerId };
   };
   const endSwipe = (event: React.PointerEvent) => {
