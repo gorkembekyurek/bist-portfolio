@@ -1,0 +1,108 @@
+/* ===== Bölüm ===== */
+.app-settings-section {
+  margin-bottom: 24px;
+  background: var(--ion-item-background, var(--ion-background-color));
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--ion-color-light-shade);
+}
+
+.app-settings-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  margin-bottom: 14px;
+  padding-left: 4px;
+}
+
+.app-settings-section-header ion-icon {
+  font-size: 20px;
+}
+
+/* ===== Tema Kartları ===== */
+.app-settings-theme-cards {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.theme-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--ion-color-light-shade);
+  background: var(--ion-color-light);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+
+.theme-card:active {
+  transform: scale(0.97);
+}
+
+.theme-card.active {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+.theme-card-icon {
+  font-size: 28px;
+  color: var(--ion-color-medium);
+}
+
+.theme-card.active .theme-card-icon {
+  color: var(--ion-color-primary);
+}
+
+.theme-card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.app-settings-theme-hint {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  padding: 4px 4px 0;
+}
+
+/* ===== Segment ===== */
+.app-settings-segment {
+  margin-bottom: 8px;
+}
+
+/* ===== Toggle Listesi ===== */
+.app-settings-list {
+  background: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+.app-settings-toggle-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+.app-settings-toggle-item ion-icon[slot="start"] {
+  font-size: 20px;
+  margin-right: 12px;
+}
+
+.app-settings-toggle-item h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-settings-toggle-item p {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}

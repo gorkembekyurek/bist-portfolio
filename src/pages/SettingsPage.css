@@ -1,0 +1,109 @@
+/* ===== Profil Kartı ===== */
+.settings-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 20px;
+  margin: 16px;
+  border-radius: 16px;
+  background: var(--ion-color-primary);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(var(--ion-color-primary-rgb), 0.35);
+}
+
+.settings-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-avatar ion-icon {
+  font-size: 32px;
+  color: #fff;
+}
+
+.settings-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-display-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.settings-username {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* ===== Bölüm ===== */
+.settings-section {
+  margin-bottom: 8px;
+}
+
+.settings-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ion-color-medium);
+  padding: 12px 20px 4px;
+}
+
+.settings-list {
+  background: transparent;
+}
+
+.settings-item {
+  --padding-start: 16px;
+  --inner-padding-end: 12px;
+}
+
+.settings-item ion-icon[slot="start"] {
+  font-size: 22px;
+  margin-right: 12px;
+}
+
+.settings-item h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-item p {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+/* ===== Otomatik Yenileme ===== */
+.settings-section-title-icon {
+  font-size: 14px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.settings-refresh-segment-wrapper {
+  padding: 8px 16px 4px;
+}
+
+.settings-refresh-hint {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  margin: 6px 4px 0;
+}
+
+/* ===== Çıkış ===== */
+.settings-logout-section {
+  padding: 24px 16px;
+}
+
+.settings-logout-btn {
+  --border-radius: 12px;
+  font-weight: 600;
+}

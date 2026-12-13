@@ -1,0 +1,43 @@
+.stock-chart{--chart-accent:#059669;margin:16px;padding:28px;border:1px solid color-mix(in srgb,var(--ion-text-color) 9%,transparent);border-radius:24px;background:var(--ion-card-background,var(--ion-background-color));font-variant-numeric:tabular-nums}
+.stock-chart.is-down{--chart-accent:#e05260}
+.stock-chart-header,.stock-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.stock-chart-header{margin-bottom:24px}
+.stock-chart-eyebrow{display:block;color:var(--ion-color-medium);font-size:10px;font-weight:700;letter-spacing:1.7px;margin-bottom:6px}
+.stock-chart h2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.4px}
+.stock-chart-currency{font-size:11px;color:var(--ion-color-medium);padding:6px 10px;border:1px solid color-mix(in srgb,var(--ion-text-color) 10%,transparent);border-radius:6px;white-space:nowrap}
+.stock-chart-value strong{display:block;font-size:36px;font-weight:650;letter-spacing:-1.5px;line-height:1.2}
+.stock-chart-value small{font-size:22px;color:var(--ion-color-medium);font-weight:400}
+.stock-chart-value>span{display:block;margin-top:7px;font-size:12px;color:var(--ion-color-medium)}
+.stock-chart-ranges{display:flex;padding:4px;gap:3px;border-radius:12px;background:color-mix(in srgb,var(--ion-text-color) 5%,transparent)}
+.stock-chart button{cursor:pointer;font:inherit}
+.stock-chart-ranges button{min-height:38px;padding:8px 13px;border-radius:9px;background:transparent;color:var(--ion-color-medium);font-size:12px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.stock-chart-ranges button:hover{color:var(--ion-text-color)}
+.stock-chart-ranges button[aria-pressed=true]{background:var(--ion-text-color);color:var(--ion-background-color);box-shadow:0 2px 5px #00000012}
+.stock-chart :focus-visible{outline:2px solid var(--ion-color-primary);outline-offset:4px}
+.stock-chart-summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0 22px;font-size:12px}
+.stock-chart-summary strong{padding:5px 9px;border-radius:6px;color:var(--chart-accent);background:color-mix(in srgb,var(--chart-accent) 10%,transparent);font-size:13px}
+.stock-chart-muted{color:var(--ion-color-medium)}
+.stock-chart svg{display:block;width:100%;height:clamp(230px,26vw,330px);cursor:crosshair;touch-action:pan-y;overflow:visible}
+.stock-chart svg text{fill:var(--ion-color-medium);font-size:11px}
+.stock-chart-grid{stroke:color-mix(in srgb,var(--ion-text-color) 9%,transparent);stroke-dasharray:3 6;vector-effect:non-scaling-stroke}
+.stock-chart-line{stroke:var(--chart-accent);fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.stock-chart-crosshair{stroke:var(--ion-color-medium);stroke-dasharray:4 4;stroke-width:1;vector-effect:non-scaling-stroke}
+.stock-chart-dot{fill:var(--chart-accent);stroke:var(--ion-background-color);stroke-width:2}
+.stock-chart-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ion-text-color) 8%,transparent);color:var(--ion-color-medium);font-size:11px}
+.stock-chart-footer>span:first-child{display:flex;gap:14px;flex-wrap:wrap}
+.stock-chart-footer b{font-weight:500;color:var(--ion-text-color)}
+.stock-chart-note{margin-top:14px;color:var(--ion-color-medium);font-size:11px;line-height:1.6}
+.stock-chart-note summary{cursor:pointer;width:fit-content}
+.stock-chart-state{min-height:310px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--ion-color-medium);font-size:13px}
+.stock-chart-state button{border-radius:8px;background:var(--ion-color-primary);color:white;padding:12px 18px}
+.stock-chart-loader{width:25px;height:25px;border:2px solid color-mix(in srgb,var(--ion-text-color) 10%,transparent);border-top-color:var(--ion-color-primary);border-radius:50%;animation:chart-spin 1s linear infinite}
+@keyframes chart-spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.stock-chart{padding:20px 16px;border-radius:18px}.stock-chart-toolbar{align-items:stretch;flex-direction:column;gap:18px}.stock-chart-ranges{width:100%}.stock-chart-ranges button{flex:1;min-height:42px;padding:8px 5px}.stock-chart-value strong{font-size:32px}.stock-chart svg text{font-size:17px}.stock-chart-footer>span:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.stock-chart-loader{animation:none}.stock-chart-ranges button{transition:none}}
+
+
+.stock-chart-price-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.stock-chart-comparison{display:inline-block;padding:6px 9px;border-radius:7px;font-size:12px;font-weight:600;color:var(--ion-color-medium);background:color-mix(in srgb,var(--ion-text-color) 5%,transparent)}
+.stock-chart-comparison.below-current{color:#059669;background:color-mix(in srgb,#059669 10%,transparent)}
+.stock-chart-comparison.above-current{color:#e05260;background:color-mix(in srgb,#e05260 10%,transparent)}
+

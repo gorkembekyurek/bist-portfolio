@@ -1,0 +1,143 @@
+.search-bar {
+  --border-radius: 12px;
+}
+
+/* ===== Sonuç Listesi ===== */
+.search-results-list {
+  background: transparent;
+}
+
+.search-result-item {
+  --padding-start: 16px;
+  --inner-padding-end: 16px;
+}
+
+.search-result-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.search-result-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-result-code {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.search-result-name {
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+.search-highlight {
+  background: rgba(var(--ion-color-warning-rgb), 0.35);
+  border-radius: 2px;
+  padding: 0 1px;
+  font-weight: 700;
+}
+
+.search-category-chip {
+  font-size: 10px;
+  height: 22px;
+  --padding-start: 6px;
+  --padding-end: 6px;
+}
+
+.search-category-chip ion-icon {
+  font-size: 12px;
+  margin-right: 3px;
+}
+
+/* ===== Boş Durum ===== */
+.search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+  opacity: 0.55;
+}
+
+.search-empty-icon {
+  font-size: 56px;
+  margin-bottom: 12px;
+  color: var(--ion-color-medium);
+}
+
+.search-empty h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.search-empty p {
+  font-size: 14px;
+  margin: 0;
+  color: var(--ion-color-medium);
+}
+
+/* ===== Kategoriler (boş arama) ===== */
+.search-categories {
+  padding: 12px 16px;
+}
+
+.search-category-section {
+  margin-bottom: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ion-card-background);
+  overflow: hidden;
+}
+.search-category-title { margin: 0; font-size: inherit; }
+.search-category-panel { padding: 0 16px 16px; }
+.search-category-chevron { transition: transform .18s ease; color: var(--ion-color-medium); flex-shrink: 0; }
+.search-category-header[aria-expanded="true"] .search-category-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .search-category-chevron { transition: none; } }
+
+.search-category-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0;
+  width: 100%;
+  padding: 18px 16px;
+  min-height: 58px;
+  text-align: left;
+  background: transparent;
+  color: var(--ion-text-color);
+  cursor: pointer;
+}
+
+.search-category-header ion-icon {
+  font-size: 20px;
+}
+
+.search-category-header ion-note {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.search-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.search-browse-chip {
+  font-size: 13px;
+  font-weight: 600;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  height: 30px;
+  cursor: pointer;
+}
