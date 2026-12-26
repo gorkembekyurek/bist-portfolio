@@ -76,6 +76,7 @@ const SettingsPage: React.FC = () => {
           </div>
           <div className="settings-refresh-segment-wrapper">
             <IonSegment
+              mode="ios"
               value={settings.refreshInterval}
               onIonChange={(e) =>
                 updateSettings({ refreshInterval: e.detail.value as RefreshInterval })

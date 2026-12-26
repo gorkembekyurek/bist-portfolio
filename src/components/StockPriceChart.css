@@ -1,5 +1,5 @@
-.stock-chart{--chart-accent:#059669;margin:16px;padding:28px;border:1px solid color-mix(in srgb,var(--ion-text-color) 9%,transparent);border-radius:24px;background:var(--ion-card-background,var(--ion-background-color));font-variant-numeric:tabular-nums}
-.stock-chart.is-down{--chart-accent:#e05260}
+.stock-chart{--chart-accent:var(--gain);margin:16px;padding:28px;border:1px solid color-mix(in srgb,var(--ion-text-color) 9%,transparent);border-radius:24px;background:var(--ion-card-background,var(--ion-background-color));font-variant-numeric:tabular-nums}
+.stock-chart.is-down{--chart-accent:var(--loss)}
 .stock-chart-header,.stock-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .stock-chart-header{margin-bottom:24px}
 .stock-chart-eyebrow{display:block;color:var(--ion-color-medium);font-size:10px;font-weight:700;letter-spacing:1.7px;margin-bottom:6px}
@@ -38,6 +38,6 @@
 
 .stock-chart-price-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .stock-chart-comparison{display:inline-block;padding:6px 9px;border-radius:7px;font-size:12px;font-weight:600;color:var(--ion-color-medium);background:color-mix(in srgb,var(--ion-text-color) 5%,transparent)}
-.stock-chart-comparison.below-current{color:#059669;background:color-mix(in srgb,#059669 10%,transparent)}
-.stock-chart-comparison.above-current{color:#e05260;background:color-mix(in srgb,#e05260 10%,transparent)}
+.stock-chart-comparison.below-current{color:var(--gain);background:color-mix(in srgb,var(--gain) 10%,transparent)}
+.stock-chart-comparison.above-current{color:var(--loss);background:color-mix(in srgb,var(--loss) 10%,transparent)}
 

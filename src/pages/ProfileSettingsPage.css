@@ -65,8 +65,8 @@
   font-size: 13px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  background: var(--loss-soft);
+  color: var(--loss);
 }
 
 /* ===== Kaydet Butonu ===== */

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yön C — Sıcak ve yumuşak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f2ec;--card:#fffdfa;--ink:#2a2421;--muted:#8a7f77;--line:#ece4da;--soft:#f1ebe3;--gain:#178a5a;--loss:#d9534f;--brand1:#ff7a59;--brand2:#7b5cff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 48px 120px}
+  .top{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .av{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#ffd3c4,#d9ccff);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .hi small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+  .hi b{font-size:20px;font-weight:700;letter-spacing:-.4px}
+  .top .r{margin-left:auto;display:flex;gap:10px}
+  .ib{width:46px;height:46px;border-radius:16px;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+  nav.pill{display:flex;gap:4px;background:var(--card);border-radius:18px;padding:5px;box-shadow:0 1px 0 var(--line)}
+  nav.pill a{padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;color:var(--muted)}
+  nav.pill a.on{background:var(--ink);color:#fff}
+  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+  .hero{border-radius:30px;padding:28px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#ff9a6b 0%,#ff6f7d 38%,#7b5cff 100%);position:relative;overflow:hidden;min-height:300px}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:#ffffff1f}
+  .hero small{font-size:14px;font-weight:600;opacity:.85}
+  .hero .tot{font-size:52px;font-weight:800;letter-spacing:-2px;margin:6px 0 10px;line-height:1.05}
+  .hero .tot span{font-size:26px;opacity:.75}
+  .pillw{display:inline-flex;gap:6px;align-items:center;background:#ffffff2e;border-radius:99px;padding:7px 12px;font-weight:700;font-size:14px;backdrop-filter:blur(8px)}
+  .hero .sp{position:absolute;left:0;right:0;bottom:62px;height:96px}
+  .acts{position:absolute;left:28px;right:28px;bottom:20px;display:flex;gap:10px}
+  .acts a{flex:1;background:#ffffff26;border-radius:16px;padding:9px;text-align:center;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(8px)}
+  .acts a.w{background:#fff;color:var(--ink)}
+  .card{background:var(--card);border-radius:28px;padding:24px;box-shadow:0 1px 0 var(--line)}
+  .card h3{font-size:17px;font-weight:700;letter-spacing:-.3px;display:flex;justify-content:space-between;align-items:center}
+  .card h3 small{font-size:13px;color:var(--muted);font-weight:600}
+  .don{display:flex;gap:22px;align-items:center;margin-top:16px}
+  .dc{position:relative;flex-shrink:0}
+  .dc .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .dc .in b{font-size:22px;font-weight:800}
+  .dc .in small{font-size:12px;color:var(--muted);font-weight:600}
+  .leg{flex:1;display:flex;flex-direction:column;gap:11px}
+  .leg div{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .leg i{width:12px;height:12px;border-radius:5px}
+  .leg span{margin-left:auto;color:var(--muted)}
+  .tip{margin-top:18px;background:var(--soft);border-radius:18px;padding:12px 14px;font-size:13px;color:var(--ink);display:flex;gap:10px;align-items:center;font-weight:500}
+  .tip b{width:30px;height:30px;border-radius:10px;background:#ffe6d6;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#d9622b}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+  .mini .card{padding:20px}
+  .mini small{color:var(--muted);font-size:13px;font-weight:600}
+  .mini b{display:block;font-size:22px;font-weight:800;letter-spacing:-.6px;margin-top:6px}
+  .g{color:var(--gain)}.l{color:var(--loss)}
+  h2{font-size:22px;font-weight:800;letter-spacing:-.6px;margin:34px 0 14px;display:flex;justify-content:space-between;align-items:center}
+  h2 small{font-size:14px;font-weight:600;color:var(--muted)}
+  .hold{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .h{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 1px 0 var(--line)}
+  .h .t{display:flex;align-items:center;gap:12px}
+  .lg{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .h .t b{font-size:15px;font-weight:700;display:block}
+  .h .t small{font-size:12.5px;color:var(--muted);font-weight:500}
+  .h .t .bd{margin-left:auto;font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:99px}
+  .bd.g{background:#178a5a17}.bd.l{background:#d9534f17}
+  .h .sp{margin:12px 0 10px;height:46px}
+  .h .bt{display:flex;justify-content:space-between;align-items:flex-end}
+  .h .bt b{font-size:18px;font-weight:800;letter-spacing:-.4px}
+  .h .bt span{font-size:13px;font-weight:700}
+  .tabs{display:none}
+  @media(max-width:700px){
+    .wrap{padding:18px 16px 120px}
+    .top{margin-bottom:18px}
+    nav.pill,.top .ib:first-child{display:none}
+    .grid{grid-template-columns:1fr;gap:14px}
+    .hero{min-height:290px;padding:22px;border-radius:28px}
+    .hero .tot{font-size:40px}
+    .hero .tot span{font-size:20px}
+    .acts{left:18px;right:18px}
+    .grid .card{display:none}
+    .mini{grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .mini .card:last-child{display:none}
+    .mini b{font-size:18px}
+    .mini .card{padding:16px;border-radius:22px}
+    h2{margin:24px 0 12px;font-size:20px}
+    .hold{grid-template-columns:1fr;gap:10px}
+    .h{padding:14px;border-radius:22px}
+    .h .sp{display:none}
+    .h{display:grid;grid-template-columns:1fr auto;align-items:center}
+    .h .t .bd{display:none}
+    .h .bt{flex-direction:column;align-items:flex-end;gap:2px}
+    .h .bt b{font-size:16px}
+    .tabs{display:flex;position:fixed;left:16px;right:16px;bottom:18px;height:66px;background:var(--ink);border-radius:24px;justify-content:space-around;align-items:center;box-shadow:0 12px 30px #2a242155}
+    .tabs a{color:#a99e95;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600}
+    .tabs a.on{color:#fff}
+    .tabs a.add{width:48px;height:48px;border-radius:17px;background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="av">GD</div><div class="hi"><small>İyi akşamlar</small><b>Görkem</b></div>
+    <div class="r"><nav class="pill"><a class="on">Portföy</a><a>Piyasa</a><a>İşlemler</a><a>Profil</a></nav><span class="ib" id="b1"></span><span class="ib" id="b2"></span></div>
+  </div>
+  <div class="grid">
+    <div class="hero">
+      <small>Toplam portföyün</small>
+      <div class="tot" id="tot"></div>
+      <span class="pillw" id="chg"></span>
+      <div class="sp" id="hsp"></div>
+      <div class="acts" id="acts"></div>
+    </div>
+    <div class="card">
+      <h3>Nereye yatırdın? <small>5 hisse</small></h3>
+      <div class="don"><div class="dc" id="dn"></div><div class="leg" id="leg"></div></div>
+      <div class="tip"><b>!</b>Portföyünün yarısından fazlası tek hissede. Çeşitlendirmeyi düşünebilirsin.</div>
+    </div>
+  </div>
+  <div class="mini" id="mini"></div>
+  <h2>Hisselerin <small>Değere göre ▾</small></h2>
+  <div class="hold" id="hold"></div>
+</div>
+<div class="tabs" id="tabs"></div>
+<script src="ortak.js"></script>
+<script>
+  const {tl,sgn,pct,holdings,total,cost,perf,spark,donut,ic}=D;
+  const $=id=>document.getElementById(id);
+  const pal=['#7b5cff','#ff7a59','#ffb547','#2bb3a3','#f06595'];
+  holdings.forEach((h,i)=>h.pc=pal[i]);
+  $('b1').innerHTML=ic('search',20);$('b2').innerHTML=ic('bell',20);
+  const [a,b]=tl(total).split(',');
+  $('tot').innerHTML=`${a}<span>,${b} ₺</span>`;
+  $('chg').innerHTML=`${ic('up',15,2.4)} ${sgn(D.daily)} ₺ · ${pct(D.dailyPct)} bugün`;
+  $('hsp').innerHTML=spark(perf.slice(-60),600,96,'#ffffff',{fill:.35,width:'100%',height:'100%',stroke:2.4});
+  $('acts').innerHTML=`<a class="w">${ic('plus',16,2.4)}Al</a><a>${ic('swap',16,2.2)}Sat</a><a>${ic('chart',16,2.2)}Performans</a><a>${ic('file',16,2.2)}CSV</a>`;
+  $('dn').innerHTML=donut(holdings.map(h=>({w:h.w,c:h.pc})),168,26,2)+`<div class="in"><b>5</b><small>hisse</small></div>`;
+  $('leg').innerHTML=holdings.map(h=>`<div><i style="background:${h.pc}"></i>${h.s}<span>%${tl(h.w,0)}</span></div>`).join('');
+  $('mini').innerHTML=[['Yatırdığın',tl(cost,0)+' ₺',''],['Kazancın',sgn(D.open,0)+' ₺','g'],['Satışlardan',sgn(D.realized,0)+' ₺','g']].map(([s,v,c])=>`<div class="card"><small>${s}</small><b class="${c}">${v}</b></div>`).join('');
+  $('hold').innerHTML=holdings.map(h=>`<div class="h"><div class="t"><div class="lg" style="background:${h.pc}22;color:${h.pc}">${h.s.slice(0,2)}</div><div><b>${h.n}</b><small>${h.lot} lot · ort. ${tl(h.avg)} ₺</small></div><span class="bd ${h.d>=0?'g':'l'}">${pct(h.d)}</span></div><div class="sp">${spark(h.sp,300,46,h.pc,{fill:.18,width:'100%',height:'100%',stroke:2})}</div><div class="bt"><b>${tl(h.v)} ₺</b><span class="${h.pnl>=0?'g':'l'}">${sgn(h.pnl,0)} ₺ (${pct(h.pnlPct)})</span></div></div>`).join('');
+  $('tabs').innerHTML=`<a class="on">${ic('home',22,2)}Ana</a><a>${ic('search',22)}Piyasa</a><a class="add">${ic('plus',24,2.4)}</a><a>${ic('list',22)}İşlemler</a><a>${ic('user',22)}Profil</a>`;
+</script>
+</body>
+</html>

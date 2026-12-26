@@ -63,12 +63,12 @@
 
 .summary-value-big.profit,
 .summary-pct.profit {
-  color: #b8ffb8;
+  color: var(--hero-gain);
 }
 
 .summary-value-big.loss,
 .summary-pct.loss {
-  color: #ffb8b8;
+  color: var(--hero-loss);
 }
 
 /* ===== Yenileme Modu ===== */
@@ -120,13 +120,13 @@
 }
 
 .symbol-chip.profit {
-  --background: #16a34a;
+  --background: var(--gain);
   --color: #fff;
   color: #fff !important;
 }
 
 .symbol-chip.loss {
-  --background: #dc2626;
+  --background: var(--loss);
   --color: #fff;
   color: #fff !important;
 }
@@ -159,17 +159,17 @@
 }
 
 .daily-badge.profit {
-  --background: rgba(22, 163, 74, 0.15);
-  --color: #16a34a;
-  color: #16a34a;
-  background: rgba(22, 163, 74, 0.15);
+  --background: var(--gain-soft);
+  --color: var(--gain);
+  color: var(--gain);
+  background: var(--gain-soft);
 }
 
 .daily-badge.loss {
-  --background: rgba(220, 38, 38, 0.15);
-  --color: #dc2626;
-  color: #dc2626;
-  background: rgba(220, 38, 38, 0.15);
+  --background: var(--loss-soft);
+  --color: var(--loss);
+  color: var(--loss);
+  background: var(--loss-soft);
 }
 
 .badge-icon {
@@ -214,11 +214,11 @@
 }
 
 .profit {
-  color: #16a34a;
+  color: var(--gain);
 }
 
 .loss {
-  color: #dc2626;
+  color: var(--loss);
 }
 
 /* ===== Chevron ===== */

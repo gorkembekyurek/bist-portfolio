@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Renk paleti — BİST Portföy</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#e7e9ee;color:#131a26;padding:28px 32px;font-feature-settings:"tnum" 1}
+  h1{font-size:22px;letter-spacing:-.5px}
+  .sub{color:#5d6777;font-size:13px;margin:6px 0 20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .panel{border-radius:16px;padding:18px 20px}
+  .panel h2{font-size:13px;margin-bottom:12px}
+  .light{background:#f4f5f7}
+  .dark{background:#0c1016;color:#e9edf3}
+  .sw{display:flex;gap:10px;flex-wrap:wrap}
+  .s{width:92px}
+  .s i{display:block;height:52px;border-radius:10px;border:1px solid #0000001a}
+  .dark .s i{border-color:#ffffff1f}
+  .s b{display:block;font-size:11px;margin-top:6px}
+  .s span{font-size:10px;opacity:.65;font-family:Consolas,monospace}
+  .bad{background:#fff;border-radius:16px;padding:18px 20px;margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .bad h2{font-size:13px;margin-bottom:10px}
+  .dots{display:flex;gap:8px;flex-wrap:wrap}
+  .dot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-family:Consolas,monospace;color:#5d6777}
+  .dot i{width:40px;height:40px;border-radius:10px}
+  .note{font-size:11.5px;color:#5d6777;line-height:1.5;margin-top:10px}
+  .demo{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .btn{border-radius:10px;padding:8px 13px;font-size:12px;font-weight:650}
+  .pill{border-radius:6px;padding:3px 7px;font-size:11px;font-weight:650}
+</style>
+</head>
+<body>
+<h1>Önerilen renk paleti: "Mürekkep"</h1>
+<div class="sub">Marka rengi koyu mürekkep; yeşil ve kırmızı yalnızca kâr ve zarar demek. Kehribar yalnızca seçili durumu ve odağı gösterir.</div>
+
+<div class="grid">
+  <div class="panel light">
+    <h2>Açık tema</h2>
+    <div class="sw">
+      <div class="s"><i style="background:#f4f5f7"></i><b>Zemin</b><span>#F4F5F7</span></div>
+      <div class="s"><i style="background:#ffffff"></i><b>Kart</b><span>#FFFFFF</span></div>
+      <div class="s"><i style="background:#eef0f4"></i><b>Yumuşak</b><span>#EEF0F4</span></div>
+      <div class="s"><i style="background:#e2e5eb"></i><b>Çizgi</b><span>#E2E5EB</span></div>
+      <div class="s"><i style="background:#5d6777"></i><b>İkincil metin</b><span>#5D6777</span></div>
+      <div class="s"><i style="background:#131a26"></i><b>Mürekkep</b><span>#131A26</span></div>
+      <div class="s"><i style="background:#e0952a"></i><b>Kehribar</b><span>#E0952A</span></div>
+      <div class="s"><i style="background:#0d8a4e"></i><b>Kâr</b><span>#0D8A4E</span></div>
+      <div class="s"><i style="background:#cf3a43"></i><b>Zarar</b><span>#CF3A43</span></div>
+    </div>
+    <div class="demo">
+      <span class="btn" style="background:#131a26;color:#fff">+ İşlem ekle</span>
+      <span class="btn" style="background:#fff;border:1px solid #e2e5eb">İkincil</span>
+      <span class="pill" style="background:#0d8a4e17;color:#0d8a4e">+%1,20</span>
+      <span class="pill" style="background:#cf3a4317;color:#cf3a43">−%0,64</span>
+      <span class="pill" style="background:#e0952a38">Seçili sekme</span>
+    </div>
+  </div>
+  <div class="panel dark">
+    <h2>Koyu tema</h2>
+    <div class="sw">
+      <div class="s"><i style="background:#0c1016"></i><b>Zemin</b><span>#0C1016</span></div>
+      <div class="s"><i style="background:#151b24"></i><b>Kart</b><span>#151B24</span></div>
+      <div class="s"><i style="background:#1d2430"></i><b>Yumuşak</b><span>#1D2430</span></div>
+      <div class="s"><i style="background:#29313d"></i><b>Çizgi</b><span>#29313D</span></div>
+      <div class="s"><i style="background:#98a2b3"></i><b>İkincil metin</b><span>#98A2B3</span></div>
+      <div class="s"><i style="background:#e9edf3"></i><b>Mürekkep (ters)</b><span>#E9EDF3</span></div>
+      <div class="s"><i style="background:#f2b457"></i><b>Kehribar</b><span>#F2B457</span></div>
+      <div class="s"><i style="background:#3fd68b"></i><b>Kâr</b><span>#3FD68B</span></div>
+      <div class="s"><i style="background:#ff6b72"></i><b>Zarar</b><span>#FF6B72</span></div>
+    </div>
+    <div class="demo">
+      <span class="btn" style="background:#e9edf3;color:#0c1016">+ İşlem ekle</span>
+      <span class="btn" style="background:#151b24;border:1px solid #29313d">İkincil</span>
+      <span class="pill" style="background:#3fd68b1c;color:#3fd68b">+%1,20</span>
+      <span class="pill" style="background:#ff6b721c;color:#ff6b72">−%0,64</span>
+      <span class="pill" style="background:#f2b45738">Seçili sekme</span>
+    </div>
+  </div>
+</div>
+
+<div class="bad">
+  <div>
+    <h2>Şu an kodda kullanılan "kâr" yeşilleri</h2>
+    <div class="dots">
+      <div class="dot"><i style="background:#256b60"></i>marka</div>
+      <div class="dot"><i style="background:#15805f"></i>#15805F</div>
+      <div class="dot"><i style="background:#16a34a"></i>#16A34A</div>
+      <div class="dot"><i style="background:#059669"></i>#059669</div>
+      <div class="dot"><i style="background:#4ade80"></i>#4ADE80</div>
+      <div class="dot"><i style="background:#76cbb0"></i>#76CBB0</div>
+    </div>
+    <div class="note">Beş farklı kâr yeşili var ve marka rengi de yeşil. Bu yüzden "İşlem ekle" butonu ile "+%1,20" aynı dili konuşuyor: kullanıcı hangisinin para, hangisinin buton olduğunu renkten ayıramıyor.</div>
+  </div>
+  <div>
+    <h2>Şu an kodda kullanılan "zarar" kırmızıları</h2>
+    <div class="dots">
+      <div class="dot"><i style="background:#c94c59"></i>#C94C59</div>
+      <div class="dot"><i style="background:#dc2626"></i>#DC2626</div>
+      <div class="dot"><i style="background:#e05260"></i>#E05260</div>
+      <div class="dot"><i style="background:#f87171"></i>#F87171</div>
+      <div class="dot"><i style="background:#f595a0"></i>#F595A0</div>
+    </div>
+    <div class="note">Ayrıca variables.css'te hiç görünmeyen eski bir mavi palet (#1A56DB) ve yükleme ekranında lacivert (#1A2A6C) duruyor. Öneri: tüm sayfalar tek bir <code>--gain</code> / <code>--loss</code> değişkenini kullansın.</div>
+  </div>
+</div>
+</body>
+</html>
