@@ -12,7 +12,7 @@ import {
   setupIonicReact,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { walletOutline, eyeOutline, settingsOutline, searchOutline, receiptOutline } from 'ionicons/icons';
+import { add, homeOutline, eyeOutline, receiptOutline, personCircleOutline } from 'ionicons/icons';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AppSettingsProvider } from './contexts/AppSettingsContext';
@@ -28,6 +28,7 @@ import StockDetailPage from './pages/StockDetailPage';
 import SearchPage from './pages/SearchPage';
 import LoginPage from './pages/LoginPage';
 import TransactionsPage from './pages/TransactionsPage';
+import CsvImportPage from './pages/CsvImportPage';
 import PerformancePage from './pages/PerformancePage';
 import AlertMonitor from './components/AlertMonitor';
 import TabBarScrollBehavior from './components/TabBarScrollBehavior';
@@ -60,10 +61,12 @@ import '@ionic/react/css/palettes/dark.class.css';
 /* import '@ionic/react/css/palettes/dark.system.css'; */
 
 /* Theme variables */
+import '@fontsource-variable/inter';
 import './theme/variables.css';
 import './theme/design.css';
 
-setupIonicReact();
+// The iOS look is used on every platform: the app is designed for phones only.
+setupIonicReact({ mode: 'ios' });
 
 const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
@@ -81,10 +84,10 @@ const AppContent: React.FC = () => {
           alignItems: 'center',
           justifyContent: 'center',
           height: '100vh',
-          background: '#1a2a6c',
+          background: 'var(--bg)',
         }}
       >
-        <IonSpinner name="crescent" color="light" style={{ width: 40, height: 40 }} />
+        <IonSpinner name="crescent" style={{ width: 40, height: 40, color: 'var(--ink)' }} />
       </div>
     );
   }
@@ -116,6 +119,7 @@ const AppContent: React.FC = () => {
                 <Route exact path="/profile-settings"><ProfileSettingsPage /></Route>
                 <Route exact path="/app-settings"><AppSettingsPage /></Route>
                 <Route exact path="/transactions"><TransactionsPage /></Route>
+                <Route exact path="/transactions/import"><CsvImportPage /></Route>
                 <Route exact path="/performance"><PerformancePage /></Route>
                 <Route exact path="/portfolio">
                   <PortfolioPage />
@@ -141,22 +145,25 @@ const AppContent: React.FC = () => {
                 <Redirect exact from="/" to="/portfolio" />
               </IonRouterOutlet>
 
+              {/* Floating dock: four destinations around a central "new trade" button. Search lives in the page headers. */}
               <IonTabBar slot="bottom" className="floating-tab-bar">
                 <IonTabButton tab="portfolio" href="/portfolio">
-                  <IonIcon icon={walletOutline} />
+                  <IonIcon icon={homeOutline} />
                   <IonLabel>Portföy</IonLabel>
                 </IonTabButton>
-                <IonTabButton tab="search" href="/search">
-                  <IonIcon icon={searchOutline} />
-                  <IonLabel>Ara</IonLabel>
-                </IonTabButton>
-                <IonTabButton tab="transactions" href="/transactions"><IonIcon icon={receiptOutline} /><IonLabel>İşlemler</IonLabel></IonTabButton>
                 <IonTabButton tab="watchlist" href="/watchlist">
                   <IonIcon icon={eyeOutline} />
                   <IonLabel>Takip</IonLabel>
                 </IonTabButton>
+                <IonTabButton tab="add" href="/add" className="dock-add" aria-label="Yeni işlem">
+                  <IonIcon icon={add} />
+                </IonTabButton>
+                <IonTabButton tab="transactions" href="/transactions">
+                  <IonIcon icon={receiptOutline} />
+                  <IonLabel>İşlemler</IonLabel>
+                </IonTabButton>
                 <IonTabButton tab="settings" href="/settings">
-                  <IonIcon icon={settingsOutline} />
+                  <IonIcon icon={personCircleOutline} />
                   <IonLabel>Ayarlar</IonLabel>
                 </IonTabButton>
               </IonTabBar>

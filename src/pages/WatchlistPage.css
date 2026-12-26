@@ -138,11 +138,11 @@
 }
 
 .watchlist-symbol-chip.profit {
-  --background: #16a34a;
+  --background: var(--gain);
 }
 
 .watchlist-symbol-chip.loss {
-  --background: #dc2626;
+  --background: var(--loss);
 }
 
 .watchlist-name {
@@ -193,11 +193,11 @@
 }
 
 .watchlist-change-badge.profit {
-  color: #16a34a;
+  color: var(--gain);
 }
 
 .watchlist-change-badge.loss {
-  color: #dc2626;
+  color: var(--loss);
 }
 
 .watchlist-change-icon {
@@ -214,15 +214,15 @@
 }
 
 .watchlist-pct-badge.profit {
-  --background: rgba(22, 163, 74, 0.15);
-  --color: #16a34a;
-  color: #16a34a;
-  background: rgba(22, 163, 74, 0.15);
+  --background: var(--gain-soft);
+  --color: var(--gain);
+  color: var(--gain);
+  background: var(--gain-soft);
 }
 
 .watchlist-pct-badge.loss {
-  --background: rgba(220, 38, 38, 0.15);
-  --color: #dc2626;
-  color: #dc2626;
-  background: rgba(220, 38, 38, 0.15);
+  --background: var(--loss-soft);
+  --color: var(--loss);
+  color: var(--loss);
+  background: var(--loss-soft);
 }

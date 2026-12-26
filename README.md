@@ -24,7 +24,7 @@ Arayüz: http://localhost:5173. API varsayılan olarak yalnızca 127.0.0.1:3001 
 
 - **İşlemler:** Tarihli alış/satış ekleme, düzeltme ve onayla silme. Aynı sembolün kayıtları tek pozisyonda birleşir. Aynı gün içindeki işlemler eklenme sırasıyla hesaplanır.
 - **Hesaplama:** Alış komisyonu ağırlıklı ortalama maliyete eklenir; satış komisyonu satış gelirinden düşülür. Kısmi satışın gerçekleşen kâr/zararı ayrı tutulur. Eldeki adetten fazla satış, geçmiş tarihli düzenleme ve silme dahil sunucuda engellenir.
-- **CSV:** İşlemler ekranından şablon indirin, dosya seçin, tüm satırları önizleyin ve aktarımı onaylayın. Hatalı aktarımın tamamı geri alınır. Dosya en fazla 1 MB / 2000 işlem olabilir. CSV dışa aktarımı da desteklenir.
+- **CSV:** İşlemler ekranındaki “CSV ile yükle” butonu ayrı bir sayfa açar; orada şablon indirin, dosya seçin, tüm satırları önizleyin ve aktarımı onaylayın. Hatalı aktarımın tamamı geri alınır. Dosya en fazla 1 MB / 2000 işlem olabilir. CSV dışa aktarımı da desteklenir.
 - **Performans:** Günlük fiyatlardan, alış maliyetleri ve net satış gelirleri dikkate alınarak TL bazında toplam kâr/zarar grafiği hesaplanır. 30/90/365 gün ve tüm dönem seçenekleri ile erişilebilir veri tablosu vardır. Dönem seçimi görüntüyü daraltır; başlangıçtan itibaren toplam K/Z hesabını sıfırlamaz.
 
 ## Eski portföyün korunması

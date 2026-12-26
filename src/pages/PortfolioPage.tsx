@@ -1,24 +1,13 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import {
-  IonPage,
-  IonContent,
-  IonList,
-  IonItem,
-  IonButton,
-  IonIcon,
-  IonRefresher,
-  IonRefresherContent,
-  IonSpinner,
-  IonChip,
-  IonBadge,
-  IonText,
-  IonNote,
-} from '@ionic/react';
-import { add, arrowDownOutline, trendingUpOutline, trendingDownOutline, chevronForwardOutline } from 'ionicons/icons';
+import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { IonPage, IonContent, IonButton, IonIcon, IonRefresher, IonRefresherContent } from '@ionic/react';
+import { arrowDownOutline, chevronForwardOutline, searchOutline } from 'ionicons/icons';
 import { Holding, HoldingWithMarket } from '../models/Holding';
-import { loadPortfolio } from '../services/portfolioStorage';
-import { fetchPrices, PriceMap } from '../services/priceService';
+import { loadPerformance, loadPortfolio } from '../services/portfolioStorage';
+import { PerformancePoint } from '../models/Transaction';
+import Sparkline from '../components/Sparkline';
+import { fetchPrices, fetchPriceHistory, PriceMap } from '../services/priceService';
 import { NAME_MAP } from '../data/symbols';
+import { logoColor } from '../utils/logoColor';
 import { useAuth } from '../contexts/AuthContext';
 import { useAppSettings, RefreshInterval } from '../contexts/AppSettingsContext';
 
@@ -155,10 +144,6 @@ const PortfolioPage: React.FC = () => {
     return () => unlisten();
   }, [history, loadAndRefresh]);
 
-  const handlePullRefresh = async (event: CustomEvent) => {
-    await loadAndRefresh();
-    (event.target as HTMLIonRefresherElement).complete();
-  };
 
   const totalCost = holdings.reduce((sum, h) => sum + h.avgBuyPrice * h.quantity, 0);
   const completePrices = !error && holdings.every(h => h.marketValue !== null);
@@ -180,162 +165,137 @@ const PortfolioPage: React.FC = () => {
   const previousValue = totalValue - totalDailyChange;
   const totalDailyChangePct = previousValue > 0 ? (totalDailyChange / previousValue) * 100 : null;
 
-  const formatMoney = (val: number) =>
-    val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // ----- Home chart: total profit/loss over the selected period. Profit/loss (not asset value)
+  // is plotted so that new purchases do not show up as jumps that look like gains. -----
+  const [performance, setPerformance] = useState<PerformancePoint[] | null>(null);
+  const [performanceError, setPerformanceError] = useState(false);
+  const [range, setRange] = useState('365');
+  const loadChart = useCallback(async () => {
+    setPerformanceError(false);
+    try { setPerformance((await loadPerformance()).points); }
+    catch { setPerformanceError(true); setPerformance([]); }
+  }, []);
+  useEffect(() => { void loadChart(); }, [loadChart]);
+  const chartValues = useMemo(() => {
+    const all = (performance || []).filter(p => p.pnl !== null);
+    if (!all.length) return [];
+    const cutoff = range === 'all' ? -Infinity : Date.parse(all[all.length - 1].date) - Number(range) * 86400000;
+    return all.filter(p => Date.parse(p.date) >= cutoff).map(p => p.pnl as number);
+  }, [performance, range]);
 
-  const pnlClass = (val: number | null) => {
-    if (val == null || val === 0) return '';
-    return val > 0 ? 'profit' : 'loss';
+  // ----- Row sparklines: last month of closing prices per holding -----
+  const [trends, setTrends] = useState<Record<string, number[]>>({});
+  const symbolsKey = holdings.map(h => h.symbol.toUpperCase()).sort().join(',');
+  useEffect(() => {
+    const controller = new AbortController();
+    const missing = symbolsKey.split(',').filter(sym => sym && !(sym in trends));
+    missing.forEach(sym => {
+      fetchPriceHistory(sym, '1mo', controller.signal)
+        .then(points => setTrends(t => ({ ...t, [sym]: points.map(p => p.price) })))
+        .catch(() => setTrends(t => ({ ...t, [sym]: [] })));
+    });
+    return () => controller.abort();
+    // trends is intentionally left out: each symbol is fetched once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [symbolsKey]);
+
+  const handleRefresh = async (event: CustomEvent) => {
+    await Promise.all([loadAndRefresh(), loadChart()]);
+    (event.target as HTMLIonRefresherElement).complete();
   };
 
-  const pnlSign = (val: number | null) => {
-    if (val == null) return '';
-    return val > 0 ? '+' : '';
-  };
+  const money = (val: number, digits = 2) =>
+    val.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const signed = (val: number, digits = 2) => `${val > 0 ? '+' : val < 0 ? '−' : ''}${money(Math.abs(val), digits)}`;
+  const signedPct = (val: number) => `${val > 0 ? '+' : val < 0 ? '−' : ''}%${money(Math.abs(val))}`;
+  const tone = (val: number | null) => (val == null || val === 0 ? '' : val > 0 ? 'pnl-profit' : 'pnl-loss');
+  const [whole, fraction] = money(totalValue).split(',');
+  const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toLocaleUpperCase('tr-TR') || '•';
+  const RANGES = [{ value: '7', label: '1H', name: 'Son 1 hafta' }, { value: '30', label: '1A', name: 'Son 1 ay' }, { value: '90', label: '3A', name: 'Son 3 ay' }, { value: '365', label: '1Y', name: 'Son 1 yıl' }, { value: 'all', label: 'Tümü', name: 'Tüm dönem' }];
 
   return (
     <IonPage>
-      <IonContent scrollEvents fullscreen className={settings.compactView ? 'compact' : ''}>
-        {error && <p role="alert" className="error-message">{error} Gösterilen bilgiler son başarılı yüklemeden kalmış olabilir.</p>}
-        {!completePrices && !error && <p role="status" className="notice">Bazı varlıkların fiyatı alınamadı. Toplam değer ve kâr/zarar eksik veriyle hesaplanmadı.</p>}
-        <div className="portfolio-welcome"><div><span>GENEL BAKIŞ</span><h1>{user?.firstName ? `Merhaba, ${user.firstName}` : 'Yatırımların bir arada'}</h1><p>Portföyünün bugünkü görünümü.</p></div><IonButton routerLink="/add"><IonIcon slot="start" icon={add} />İşlem ekle</IonButton></div>
-        <IonRefresher slot="fixed" onIonRefresh={handlePullRefresh}>
+      <IonContent scrollEvents fullscreen className={`tab-content home-content ${settings.compactView ? 'compact' : ''}`}>
+        <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
           <IonRefresherContent pullingIcon={arrowDownOutline} pullingText="Yenilemek için aşağı çek" refreshingText="Güncelleniyor…" refreshingSpinner="crescent" />
         </IonRefresher>
 
-        {/* Özet Kartı */}
-        <div className="summary-card portfolio-overview">
-          <div className="summary-header">
-            <span className="summary-title">Toplam portföy değeri</span>
-            {lastUpdate && <IonNote className="last-update">Son: {lastUpdate}</IonNote>}
-          </div>
+        <header className="home-top">
+          <h1>{user?.firstName ? `Merhaba, ${user.firstName}` : 'Portföy'}</h1>
+          <button type="button" className="home-icon-btn" aria-label="Hisse ara" onClick={() => history.push('/search')}><IonIcon icon={searchOutline} /></button>
+          <button type="button" className="home-avatar" aria-label="Ayarlar" onClick={() => history.push('/settings')}>{initials}</button>
+        </header>
 
-          <div className="portfolio-total">{completePrices ? formatMoney(totalValue) : '—'} <small>₺</small></div>
-          <div className="portfolio-overview-meta">{holdings.length} varlık <span>·</span> Türk lirası</div>
-          <div className="summary-row portfolio-cost">
-            <div className="summary-item">
-              <span className="summary-label">Toplam Maliyet</span>
-              <span className="summary-value">{formatMoney(totalCost)} ₺</span>
-            </div>
-          </div>
+        {error && <p role="alert" className="error-message home-notice">{error} Gösterilen bilgiler son başarılı yüklemeden kalmış olabilir.</p>}
+        {!completePrices && !error && holdings.length > 0 && <p role="status" className="notice home-notice">Bazı varlıkların fiyatı alınamadı. Toplam değer ve kâr/zarar eksik veriyle hesaplanmadı.</p>}
 
-          <div className="summary-row">
-            <div className="summary-item">
-              <span className="summary-label">Açık Pozisyon Kâr/Zarar</span>
-              <span className={`summary-value-big ${pnlClass(totalPnl)}`}>
-                {completePrices ? `${pnlSign(totalPnl)}${formatMoney(totalPnl)} ₺` : '—'}
-              </span>
-              <span className={`summary-pct ${pnlClass(totalPnlPct)}`}>
-                {completePrices ? `(${pnlSign(totalPnlPct)}${totalPnlPct.toFixed(2)}%)` : ''}
-              </span>
-            </div>
-            {settings.showDailyChange && <div className="summary-item">
-              <span className="summary-label">Günlük Değişim</span>
-              <span className={`summary-value-big ${pnlClass(totalDailyChange)}`}>
-                {completeDaily ? `${pnlSign(totalDailyChange)}${formatMoney(totalDailyChange)} ₺` : '—'}
-              </span>
-              <span className={`summary-pct ${pnlClass(totalDailyChange)}`}>
-                {completeDaily && totalDailyChangePct !== null ? `(${pnlSign(totalDailyChangePct)}${totalDailyChangePct.toFixed(2)}%)` : ''}
-              </span>
-            </div>}
+        <section className="home-total" aria-label="Portföy özeti">
+          <span className="home-label">Toplam değer{lastUpdate && <> · {lastUpdate}</>}</span>
+          <div className="home-amount">{completePrices ? <>{whole}<span>,{fraction} ₺</span></> : '—'}</div>
+          <div className="home-change">
+            {settings.showDailyChange && <span className={tone(totalDailyChange)}>
+              {completeDaily ? `${signed(totalDailyChange)} ₺${totalDailyChangePct !== null ? ` (${signedPct(totalDailyChangePct)})` : ''}` : '—'}<em>bugün</em>
+            </span>}
+            <span className={tone(totalPnl)}>{completePrices ? `${signed(totalPnl, 0)} ₺` : '—'}<em>toplam getiri</em></span>
           </div>
-          <div className="summary-row"><div className="summary-item"><span className="summary-label">Satışlardan gerçekleşen K/Z</span><span className={`summary-value ${pnlClass(realizedPnl)}`}>{pnlSign(realizedPnl)}{formatMoney(realizedPnl)} ₺</span></div></div>
+        </section>
+
+        <div className="home-chart">
+          {performance === null
+            ? <div className="home-chart-empty skeleton" aria-label="Grafik yükleniyor" />
+            : chartValues.length > 1
+              ? <Sparkline values={chartValues} fill strokeWidth={2.2} label={`Toplam kâr/zarar, ${RANGES.find(r => r.value === range)?.name.toLocaleLowerCase('tr-TR')}`} />
+              : <div className="home-chart-empty">{performanceError ? 'Grafik şu an yüklenemedi.' : 'Grafik için yeterli geçmiş fiyat yok.'}</div>}
         </div>
-        <div className="portfolio-shortcuts"><IonButton fill="clear" onClick={() => history.push('/performance', { fromPortfolio: true })}>Performans grafiği <IonIcon slot="end" icon={chevronForwardOutline}/></IonButton><IonButton fill="clear" routerLink="/transactions">İşlem geçmişi / CSV <IonIcon slot="end" icon={chevronForwardOutline}/></IonButton></div>
+        <div className="range-chips" role="group" aria-label="Grafik dönemi">
+          {RANGES.map(r => <button key={r.value} type="button" aria-pressed={range === r.value} aria-label={r.name} onClick={() => setRange(r.value)}>{r.label}</button>)}
+        </div>
+        <div className="home-links">
+          <IonButton fill="clear" size="small" onClick={() => history.push('/performance', { fromPortfolio: true })}>Performans grafiği <IonIcon slot="end" icon={chevronForwardOutline} /></IonButton>
+          <IonButton fill="clear" size="small" routerLink="/transactions">İşlem geçmişi <IonIcon slot="end" icon={chevronForwardOutline} /></IonButton>
+        </div>
 
-        {/* Hisse Listesi */}
-        <div className="portfolio-list-heading"><h2>Varlıklarım <span>{holdings.length}</span></h2><div className="portfolio-list-controls"><input type="search" aria-label="Portföyde ara" placeholder="Hisse veya şirket ara" value={holdingQuery} onChange={e => setHoldingQuery(e.target.value)}/><select aria-label="Varlıkları sırala" value={holdingSort} onChange={e => setHoldingSort(e.target.value)}><option value="value">Değer: yüksekten düşüğe</option><option value="pnl">Kâr/zarar: yüksekten düşüğe</option><option value="symbol">Sembol: A–Z</option></select></div></div>
-        {holdings.length > 0 && visibleHoldings.length === 0 && <p className="portfolio-no-match" role="status">Aramana uygun varlık bulunamadı.</p>}
-        {holdings.length > 0 ? (
-          <IonList className="holdings-list">
-            {visibleHoldings.map((h) => (
-              <IonItem
-                key={h.id}
-                className="holding-item"
-                lines="full"
-                button
-                detail={false}
-                onClick={() => history.push(`/stock/${h.symbol.toUpperCase()}`)}
-              >
-                <div className="holding-row-wrapper">
-                <div className="holding-content">
-                  <div className="holding-top-row">
-                    <div className="holding-symbol-area">
-                      <IonChip
-                        className={`symbol-chip ${pnlClass(h.pnlAbs)}`}
-                        outline={false}
-                      >
-                        {h.symbol}
-                      </IonChip>
-                      <div className="holding-identity"><span className="holding-company">{NAME_MAP[h.symbol] || h.symbol}</span><span className="holding-qty">{h.quantity} lot</span></div>
-                    </div>
-                    <div className="holding-price-area">
-                      <span className="current-price">
-                        {h.currentPrice != null ? `${formatMoney(h.currentPrice)} ₺` : '—'}
-                      </span>
-                      {settings.showDailyChange && h.dailyChangePct != null && (
-                        <IonBadge className={`daily-badge ${pnlClass(h.dailyChange)}`}>
-                          <IonIcon
-                            icon={h.dailyChange! >= 0 ? trendingUpOutline : trendingDownOutline}
-                            className="badge-icon"
-                          />
-                          {pnlSign(h.dailyChangePct)}{h.dailyChangePct.toFixed(2)}%
-                        </IonBadge>
-                      )}
-                    </div>
-                  </div>
+        <div className="home-stats">
+          <div className="home-stat"><span>Maliyet</span><strong>{money(totalCost)} ₺</strong></div>
+          <div className="home-stat"><span>Açık pozisyon K/Z</span><strong className={tone(totalPnl)}>{completePrices ? `${signed(totalPnl)} ₺` : '—'}</strong>{completePrices && <small className={tone(totalPnlPct)}>{signedPct(totalPnlPct)}</small>}</div>
+          <div className="home-stat"><span>Satışlardan gerçekleşen K/Z</span><strong className={tone(realizedPnl)}>{signed(realizedPnl)} ₺</strong></div>
+        </div>
 
-                  <div className="holding-detail-row">
-                    <div className="detail-col">
-                      <span className="detail-label">Maliyet</span>
-                      <span className="detail-value">{formatMoney(h.avgBuyPrice)} ₺</span>
-                    </div>
-                    <div className="detail-col">
-                      <span className="detail-label">Değer</span>
-                      <span className="detail-value">
-                        {h.marketValue != null ? `${formatMoney(h.marketValue)} ₺` : '—'}
-                      </span>
-                    </div>
-                    <div className="detail-col">
-                      <span className="detail-label">Kâr/Zarar</span>
-                      <IonText className={pnlClass(h.pnlAbs)}>
-                        <span className="detail-value-pnl">
-                          {h.pnlAbs != null
-                            ? `${pnlSign(h.pnlAbs)}${formatMoney(h.pnlAbs)} ₺`
-                            : '—'}
-                        </span>
-                      </IonText>
-                      {h.pnlPct != null && (
-                        <span className={`detail-pct ${pnlClass(h.pnlPct)}`}>
-                          ({pnlSign(h.pnlPct)}{h.pnlPct.toFixed(2)}%)
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <IonIcon icon={chevronForwardOutline} className="holding-chevron" />
-                </div>
-              </IonItem>
+        <div className="home-list-head">
+          <h2>Varlıklar</h2>
+          <select className="home-sort" aria-label="Varlıkları sırala" value={holdingSort} onChange={e => setHoldingSort(e.target.value)}>
+            <option value="value">Değere göre</option><option value="pnl">Kâr/zarara göre</option><option value="symbol">A–Z</option>
+          </select>
+        </div>
+        {holdings.length > 8 && <input className="home-filter" type="search" aria-label="Portföyde ara" placeholder="Hisse veya şirket ara" value={holdingQuery} onChange={e => setHoldingQuery(e.target.value)} />}
+        {holdings.length > 0 && visibleHoldings.length === 0 && <p className="home-empty" role="status">Aramana uygun varlık bulunamadı.</p>}
+
+        {holdings.length > 0 && (
+          <ul className="home-rows">
+            {visibleHoldings.map(h => (
+              <li key={h.id}>
+                <button type="button" className="home-row" onClick={() => history.push(`/stock/${h.symbol.toUpperCase()}`)}
+                  aria-label={`${NAME_MAP[h.symbol] || h.symbol}, ${h.marketValue != null ? `${money(h.marketValue)} lira` : 'fiyat yok'}`}>
+                  <span className="home-logo" style={{ background: logoColor(h.symbol) }} aria-hidden="true">{h.symbol.slice(0, 2)}</span>
+                  <span className="home-name"><b>{NAME_MAP[h.symbol] || h.symbol}</b><span>{h.symbol} · {h.quantity} lot</span></span>
+                  <span className="home-spark">{(trends[h.symbol.toUpperCase()]?.length ?? 0) > 1 && <Sparkline values={trends[h.symbol.toUpperCase()]} />}</span>
+                  <span className="home-value">
+                    <b>{h.marketValue != null ? `${money(h.marketValue)} ₺` : '—'}</b>
+                    <span className={tone(h.pnlAbs)}>{h.pnlAbs != null ? `${signed(h.pnlAbs, 0)} ₺` : '—'}</span>
+                  </span>
+                </button>
+              </li>
             ))}
-          </IonList>
-        ) : (
-          !loading && (
-            <div className="empty-state">
-              <IonIcon icon={trendingUpOutline} className="empty-icon" />
-              <h2>Portföyün Boş</h2>
-              <p>İşlem ekle butonuyla ilk yatırımını kaydet.</p>
-            </div>
-          )
+          </ul>
         )}
 
-        {loading && holdings.length === 0 && (
-          <div className="loading-state">
-            <IonSpinner name="crescent" />
-            <p>Fiyatlar yükleniyor...</p>
+        {holdings.length === 0 && !loading && (
+          <div className="home-empty">
+            <h2>Portföyün boş</h2>
+            <p>Alttaki + butonuyla ilk işlemini ekle.</p>
           </div>
         )}
-
-
+        {loading && holdings.length === 0 && <div className="home-empty" role="status">Fiyatlar yükleniyor…</div>}
       </IonContent>
     </IonPage>
   );

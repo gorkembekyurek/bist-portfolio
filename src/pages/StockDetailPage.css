@@ -55,17 +55,17 @@
 }
 
 .sd-change-badge.profit {
-  --background: rgba(74, 222, 128, 0.2);
-  --color: #4ade80;
-  background: rgba(74, 222, 128, 0.2);
-  color: #4ade80;
+  --background: var(--gain-soft);
+  --color: var(--gain);
+  background: var(--gain-soft);
+  color: var(--gain);
 }
 
 .sd-change-badge.loss {
-  --background: rgba(248, 113, 113, 0.2);
-  --color: #f87171;
-  background: rgba(248, 113, 113, 0.2);
-  color: #f87171;
+  --background: var(--loss-soft);
+  --color: var(--loss);
+  background: var(--loss-soft);
+  color: var(--loss);
 }
 
 .sd-change-badge ion-icon {
@@ -100,11 +100,11 @@
 }
 
 .sd-info-value.profit {
-  color: #4ade80;
+  color: var(--gain);
 }
 
 .sd-info-value.loss {
-  color: #f87171;
+  color: var(--loss);
 }
 
 .sd-last-update {
@@ -203,11 +203,11 @@
 }
 
 .sd-holding-value.profit {
-  color: #16a34a;
+  color: var(--gain);
 }
 
 .sd-holding-value.loss {
-  color: #dc2626;
+  color: var(--loss);
 }
 
 .sd-holding-actions {
