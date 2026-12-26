@@ -1,0 +1,146 @@
+/*
+ * ÖNERİ — "Mürekkep" teması (henüz uygulamaya bağlı DEĞİL).
+ * Ekran görüntüleri için önizlemede geçici olarak yüklendi.
+ * Uygulanırsa: bu tokenlar variables.css'e taşınır, sayfalardaki sabit
+ * #16a34a / #4ade80 / #dc2626 ... renkleri var(--gain) / var(--loss) olur.
+ *
+ * İlke: marka rengi (mürekkep) ile para renkleri (yeşil/kırmızı) ayrışır.
+ * Yeşil ve kırmızı yalnızca kâr/zarar anlamına gelir; buton rengi olmaz.
+ */
+
+/* ---------- 1. Renk tokenları: açık tema ---------- */
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --line: #e2e5eb;
+  --ink: #131a26;        /* ana metin + marka */
+  --muted: #5d6777;
+  --accent: #e0952a;     /* kehribar: seçili sekme, odak, vurgular */
+  --gain: #0d8a4e;       /* kâr  — beyaz üzerinde 4.7:1 */
+  --loss: #cf3a43;       /* zarar — beyaz üzerinde 4.6:1 */
+  --gain-soft: #0d8a4e17;
+  --loss-soft: #cf3a4317;
+  --hero-bg: #131a26;    /* toplam değer kartı */
+  --hero-ink: #f4f6fa;
+  --hero-muted: #a3adbd;
+  --hero-gain: #4fdc95;
+  --hero-loss: #ff8a8f;
+
+  --ion-background-color: var(--bg);
+  --ion-background-color-rgb: 244, 245, 247;
+  --ion-text-color: var(--ink);
+  --ion-text-color-rgb: 19, 26, 38;
+  --ion-card-background: var(--surface);
+  --ion-item-background: var(--surface);
+  --ion-toolbar-background: var(--bg);
+  --ion-border-color: var(--line);
+  --ion-color-medium: var(--muted);
+  --ion-color-primary: #131a26;
+  --ion-color-primary-rgb: 19, 26, 38;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #0b1018;
+  --ion-color-primary-tint: #2b3343;
+  --ion-color-success: var(--gain);
+  --ion-color-danger: var(--loss);
+  --ui-border: var(--line);
+  --ui-soft: var(--surface-2);
+  --ui-radius: 16px;
+}
+
+/* ---------- 2. Koyu tema ----------
+ * :root.ion-palette-dark, Ionic'in kendi ".ion-palette-dark.md" kuralıyla aynı
+ * özgüllükte ve ondan sonra yüklendiği için kazanır. (Şu anki kodda bizim koyu
+ * renklerimiz bu yüzden hiç görünmüyor.) */
+:root.ion-palette-dark {
+  --bg: #0c1016;
+  --surface: #151b24;
+  --surface-2: #1d2430;
+  --line: #29313d;
+  --ink: #e9edf3;
+  --muted: #98a2b3;
+  --accent: #f2b457;
+  --gain: #3fd68b;
+  --loss: #ff6b72;
+  --gain-soft: #3fd68b1c;
+  --loss-soft: #ff6b721c;
+  --hero-bg: #1a2230;
+  --hero-ink: #f4f6fa;
+  --hero-muted: #98a2b3;
+  --hero-gain: #4fdc95;
+  --hero-loss: #ff8a8f;
+
+  --ion-background-color: var(--bg);
+  --ion-background-color-rgb: 12, 16, 22;
+  --ion-text-color: var(--ink);
+  --ion-text-color-rgb: 233, 237, 243;
+  --ion-card-background: var(--surface);
+  --ion-item-background: var(--surface);
+  --ion-toolbar-background: var(--bg);
+  --ion-border-color: var(--line);
+  --ion-color-medium: var(--muted);
+  --ion-color-step-50: #151b24;
+  --ion-color-step-100: #1d2430;
+  --ion-color-primary: #e9edf3;
+  --ion-color-primary-rgb: 233, 237, 243;
+  --ion-color-primary-contrast: #0c1016;
+  --ion-color-primary-shade: #cdd3dc;
+  --ion-color-primary-tint: #ffffff;
+}
+
+/* ---------- 3. Tipografi: rakamlar tek genişlikte, başlıklar sıkı ---------- */
+body { font-feature-settings: "tnum" 1, "cv11" 1; }
+.portfolio-welcome h1, .tab-page-heading h1, .ledger-page h1 { letter-spacing: -1.2px; }
+
+/* ---------- 4. Kâr / zarar: tek kaynak ---------- */
+.pnl-profit, .profit, .portfolio-overview .profit, .detail-value-pnl.profit,
+.sd-info-value.profit, .sd-holding-value.profit { color: var(--gain) !important; }
+.pnl-loss, .loss, .portfolio-overview .loss, .detail-value-pnl.loss,
+.sd-info-value.loss, .sd-holding-value.loss { color: var(--loss) !important; }
+.daily-badge.profit, .watchlist-change-badge.profit, .watchlist-pct-badge.profit,
+.sd-change-badge.profit { --background: var(--gain-soft); --color: var(--gain); background: var(--gain-soft) !important; color: var(--gain) !important; }
+.daily-badge.loss, .watchlist-change-badge.loss, .watchlist-pct-badge.loss,
+.sd-change-badge.loss { --background: var(--loss-soft); --color: var(--loss); background: var(--loss-soft) !important; color: var(--loss) !important; }
+.trade-type-buy { background: var(--gain-soft) !important; color: var(--gain) !important; }
+.trade-type-sell { background: var(--loss-soft) !important; color: var(--loss) !important; }
+.stock-chart { --chart-accent: var(--gain); }
+.stock-chart.is-down { --chart-accent: var(--loss); }
+
+/* ---------- 5. Toplam değer kartı: sayfanın odak noktası ---------- */
+.summary-card.portfolio-overview {
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  border: 0;
+  box-shadow: 0 18px 40px -24px #0c101699;
+}
+.portfolio-overview .summary-title,
+.portfolio-overview .last-update,
+.portfolio-overview .summary-label,
+.portfolio-overview .portfolio-total small,
+.portfolio-overview .portfolio-overview-meta { color: var(--hero-muted) !important; }
+.portfolio-overview .summary-row { border-top-color: #ffffff1a !important; }
+.portfolio-overview .profit { color: var(--hero-gain) !important; }
+.portfolio-overview .loss { color: var(--hero-loss) !important; }
+
+/* ---------- 6. Bileşenler ---------- */
+ion-button { --border-radius: 12px; }
+ion-tab-button.tab-selected { background: transparent !important; }
+.floating-tab-bar ion-tab-button { --color-selected: var(--ink); position: relative; }
+.floating-tab-bar ion-tab-button.tab-selected::before {
+  content: ""; position: absolute; top: 6px; left: 50%; width: 44px; height: 30px;
+  transform: translateX(-50%); border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.floating-tab-bar ion-tab-button.tab-selected ion-icon { color: var(--ink); position: relative; }
+.floating-tab-bar ion-tab-button.tab-selected ion-label { font-weight: 700; }
+.symbol-chip, .watchlist-symbol-chip { --background: var(--surface-2) !important; border-radius: 10px; }
+.portfolio-shortcuts ion-button { --color: var(--ink); }
+.holdings-list, .search-results-list, .settings-list { margin-left: 16px; margin-right: 16px; }
+.range-segment ion-segment-button { --indicator-color: var(--ink); }
+button:focus-visible, input:focus-visible, select:focus-visible, ion-button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+
+/* ---------- 7. Giriş ekranı: aynı paletle ---------- */
+.login-content { --background: radial-gradient(120% 80% at 50% 0%, #1d2738 0%, #0c1016 70%) !important; }
+.login-form ion-button, .login-form .login-submit { --background: var(--ink); --color: #fff; }
+.ion-palette-dark .login-form { background: var(--surface) !important; }

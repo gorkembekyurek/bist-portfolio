@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Akış önerisi — BİST Portföy</title>
+<style>
+  :root{--bg:#f4f5f7;--surface:#fff;--s2:#eef0f4;--line:#e2e5eb;--ink:#131a26;--muted:#5d6777;--accent:#e0952a;--gain:#0d8a4e;--loss:#cf3a43;--gs:#0d8a4e17;--ls:#cf3a4317}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#e7e9ee;color:var(--ink);padding:28px 32px;font-feature-settings:"tnum" 1}
+  h1{font-size:22px;letter-spacing:-.5px}
+  .sub{color:var(--muted);font-size:13px;margin:6px 0 22px}
+  .row{display:flex;gap:26px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .cap{font-size:12px;font-weight:650;color:var(--ink);text-align:center;max-width:250px;line-height:1.4}
+  .cap span{display:block;font-weight:400;color:var(--muted)}
+  .phone{width:250px;height:520px;background:var(--bg);border-radius:30px;border:7px solid #131a26;position:relative;overflow:hidden;font-size:11px}
+  .pad{padding:16px 13px}
+  .eyebrow{font-size:7px;letter-spacing:1.3px;font-weight:700;color:var(--muted)}
+  .h{font-size:17px;font-weight:650;letter-spacing:-.5px;margin:3px 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .btn{background:var(--ink);color:#fff;border-radius:9px;padding:6px 9px;font-size:9px;font-weight:650}
+  .hero{background:var(--ink);color:#f4f6fa;border-radius:15px;padding:13px}
+  .hero small{color:#a3adbd;font-size:8px}
+  .big{font-size:24px;font-weight:650;letter-spacing:-1px;margin:3px 0}
+  .g{color:#4fdc95;font-weight:650}
+  .spark{height:44px;margin:8px 0 4px}
+  .chips{display:flex;gap:4px;margin-top:6px}
+  .chip{font-size:8px;padding:3px 7px;border-radius:99px;background:#ffffff14;color:#a3adbd}
+  .chip.on{background:#f4f6fa;color:var(--ink);font-weight:700}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:13px}
+  .li{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line)}
+  .li:last-child{border-bottom:0}
+  .sym{background:var(--s2);border-radius:7px;font-weight:700;font-size:8px;padding:6px 5px;min-width:40px;text-align:center}
+  .grow{flex:1}.r{text-align:right}
+  .muted{color:var(--muted);font-size:8.5px}
+  .pg{color:var(--gain);font-weight:650}.pl{color:var(--loss);font-weight:650}
+  .bg{background:var(--gs);color:var(--gain);border-radius:5px;padding:1px 5px;font-size:8px;font-weight:650}
+  .bl{background:var(--ls);color:var(--loss);border-radius:5px;padding:1px 5px;font-size:8px;font-weight:650}
+  .sec{font-size:11px;font-weight:650;margin:13px 0 7px;display:flex;justify-content:space-between}
+  .sec a{font-weight:500;color:var(--muted);font-size:9px}
+  .tabs{position:absolute;bottom:0;left:0;right:0;height:52px;background:#ffffffe6;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7.5px;color:var(--muted)}
+  .tab i{width:30px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+  .tab.on{color:var(--ink);font-weight:700}.tab.on i{background:#e0952a38}
+  .search{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--muted);font-size:9px}
+  .seg{display:flex;background:var(--s2);border-radius:8px;padding:2px;margin:8px 0}
+  .seg div{flex:1;text-align:center;padding:4px;font-size:8px;color:var(--muted);border-radius:6px}
+  .seg .on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px #0001}
+  .sticky{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 14px;background:#fffffff0;border-top:1px solid var(--line);display:flex;gap:7px}
+  .sticky div{flex:1;text-align:center;border-radius:10px;padding:9px;font-weight:700;font-size:10px}
+  .buy{background:var(--gain);color:#fff}.sell{background:var(--loss);color:#fff}.watch{flex:0 0 38px!important;background:var(--s2)}
+  .dim{position:absolute;inset:0;background:#131a2666}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:18px 18px 0 0;padding:10px 13px 14px}
+  .grab{width:34px;height:4px;background:var(--line);border-radius:9px;margin:0 auto 10px}
+  .toggle{display:flex;background:var(--s2);border-radius:9px;padding:2px;margin:8px 0}
+  .toggle div{flex:1;text-align:center;padding:6px;border-radius:7px;font-weight:700;font-size:9px;color:var(--muted)}
+  .toggle .on{background:var(--gain);color:#fff}
+  .f{border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-top:6px;display:flex;justify-content:space-between}
+  .f b{font-weight:650}
+  .total{display:flex;justify-content:space-between;margin:10px 0;font-size:10px}
+  .cta{background:var(--ink);color:#fff;text-align:center;border-radius:10px;padding:10px;font-weight:700}
+  .flow{margin-top:26px;background:#fff;border-radius:16px;padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .flow h2{font-size:13px;margin-bottom:10px}
+  .node{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px;margin:3px 2px;background:var(--bg)}
+  .node.tab{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:650;display:inline-block;font-size:11px}
+  .node.hid{border-style:dashed;color:var(--muted)}
+  .node.new{border-color:var(--accent);background:#e0952a1f;font-weight:650}
+  .arrow{color:var(--muted);font-size:11px;margin:0 2px}
+  .flow p{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .tag{position:absolute;top:8px;right:8px;background:var(--accent);color:#131a26;font-weight:800;font-size:10px;width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;z-index:5}
+</style>
+</head>
+<body>
+<h1>Önerilen ekran akışı</h1>
+<div class="sub">"Mürekkep" paletiyle çizilmiş taslaklar. Gerçek ekran değil, yön göstermek için.</div>
+
+<div class="row">
+  <!-- 1. Portföy -->
+  <div class="col">
+    <div class="phone"><span class="tag">A</span>
+      <div class="pad">
+        <div class="eyebrow">GENEL BAKIŞ</div>
+        <div class="h">Merhaba, Görkem <span class="btn">+ İşlem</span></div>
+        <div class="hero">
+          <small>Toplam portföy değeri</small>
+          <div class="big">207.171,00 ₺</div>
+          <span class="g">+2.253,50 ₺ (+%1,10)</span> <small>bugün</small>
+          <svg class="spark" viewBox="0 0 200 44" width="100%"><defs><linearGradient id="gg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4fdc95" stop-opacity=".35"/><stop offset="1" stop-color="#4fdc95" stop-opacity="0"/></linearGradient></defs><path d="M0 38 L18 35 L34 36 L52 30 L70 31 L88 24 L106 26 L124 19 L142 20 L160 13 L178 14 L200 6 L200 44 L0 44Z" fill="url(#gg)"/><path d="M0 38 L18 35 L34 36 L52 30 L70 31 L88 24 L106 26 L124 19 L142 20 L160 13 L178 14 L200 6" fill="none" stroke="#4fdc95" stroke-width="2"/></svg>
+          <div class="chips"><span class="chip">30G</span><span class="chip">90G</span><span class="chip on">1Y</span><span class="chip">Tümü</span><span class="chip" style="margin-left:auto">Detay ›</span></div>
+        </div>
+        <div class="sec">Varlıklarım <a>Sırala ▾</a></div>
+        <div class="card">
+          <div class="li"><span class="sym">ASELS</span><div class="grow"><b>Aselsan</b><div class="muted">300 lot</div></div><div class="r"><b>107.550 ₺</b><div><span class="bg">+%1,20</span></div></div></div>
+          <div class="li"><span class="sym">THYAO</span><div class="grow"><b>Türk Hava Yolları</b><div class="muted">90 lot</div></div><div class="r"><b>27.810 ₺</b><div><span class="bl">−%0,64</span></div></div></div>
+          <div class="li"><span class="sym">BIMAS</span><div class="grow"><b>BİM</b><div class="muted">40 lot</div></div><div class="r"><b>22.400 ₺</b><div><span class="bg">+%0,35</span></div></div></div>
+        </div>
+      </div>
+      <div class="tabs"><div class="tab on"><i>◧</i>Portföy</div><div class="tab"><i>⌕</i>Piyasa</div><div class="tab"><i>☰</i>İşlemler</div><div class="tab"><i>◯</i>Profil</div></div>
+    </div>
+    <div class="cap">A · Portföy<span>Performans grafiği ana kartın içinde; "Performans grafiği" kısayolu kalkar, liste ekrana daha erken girer.</span></div>
+  </div>
+
+  <!-- 2. Piyasa -->
+  <div class="col">
+    <div class="phone"><span class="tag">B</span>
+      <div class="pad">
+        <div class="eyebrow">PİYASA</div>
+        <div class="h">Hisseler</div>
+        <div class="search">⌕  Hisse veya şirket ara</div>
+        <div class="seg"><div class="on">Takip ettiklerim</div><div>Tümü</div><div>Halka arz</div></div>
+        <div class="card">
+          <div class="li"><span class="sym">TUPRS</span><div class="grow"><b>Tüpraş</b><div class="muted">Portföyde</div></div><div class="r"><b>168,20 ₺</b><div><span class="bg">+%2,10</span></div></div></div>
+          <div class="li"><span class="sym">KCHOL</span><div class="grow"><b>Koç Holding</b><div class="muted">Hedef: 200 ₺</div></div><div class="r"><b>186,90 ₺</b><div><span class="bl">−%0,40</span></div></div></div>
+          <div class="li"><span class="sym">SISE</span><div class="grow"><b>Şişecam</b><div class="muted">Portföyde</div></div><div class="r"><b>44,12 ₺</b><div><span class="bg">+%0,90</span></div></div></div>
+          <div class="li"><span class="sym">FROTO</span><div class="grow"><b>Ford Otosan</b><div class="muted">—</div></div><div class="r"><b>1.012 ₺</b><div><span class="bg">+%0,15</span></div></div></div>
+        </div>
+      </div>
+      <div class="tabs"><div class="tab"><i>◧</i>Portföy</div><div class="tab on"><i>⌕</i>Piyasa</div><div class="tab"><i>☰</i>İşlemler</div><div class="tab"><i>◯</i>Profil</div></div>
+    </div>
+    <div class="cap">B · Piyasa = Ara + Takip<span>İki ayrı sekme tek sekmede birleşir. Arama her zaman üstte, takip listesi altında.</span></div>
+  </div>
+
+  <!-- 3. Hisse detay -->
+  <div class="col">
+    <div class="phone"><span class="tag">C</span>
+      <div class="pad">
+        <div class="muted">‹ Geri</div>
+        <div class="h" style="margin-top:8px">ASELS <span class="muted" style="font-weight:400">Aselsan</span></div>
+        <div style="font-size:24px;font-weight:650;letter-spacing:-1px">358,50 ₺</div>
+        <span class="bg">+4,25 ₺ (+%1,20)</span> <span class="muted">bugün</span>
+        <svg viewBox="0 0 200 70" width="100%" style="margin:10px 0 2px"><path d="M0 55 L20 50 L40 52 L60 40 L80 44 L100 30 L120 34 L140 22 L160 26 L180 14 L200 10" fill="none" stroke="#0d8a4e" stroke-width="2"/></svg>
+        <div class="seg"><div>1H</div><div class="on">1A</div><div>3A</div><div>6A</div><div>1Y</div></div>
+        <div class="sec">Pozisyonum</div>
+        <div class="card" style="padding:9px 10px;display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <div><div class="muted">Adet</div><b>300 lot</b></div>
+          <div><div class="muted">Ort. maliyet</div><b>58,23 ₺</b></div>
+          <div><div class="muted">Değer</div><b>107.550 ₺</b></div>
+          <div><div class="muted">Kâr/Zarar</div><b class="pg">+90.081 ₺</b></div>
+        </div>
+      </div>
+      <div class="sticky"><div class="buy">Al</div><div class="sell">Sat</div><div class="watch">☆</div></div>
+    </div>
+    <div class="cap">C · Hisse detayı<span>Fiyat bir kez gösterilir. Altta sabit Al / Sat / Takibe ekle çubuğu.</span></div>
+  </div>
+
+  <!-- 4. İşlem sheet -->
+  <div class="col">
+    <div class="phone"><span class="tag">D</span>
+      <div class="pad" style="opacity:.5">
+        <div class="h" style="margin-top:14px">ASELS</div>
+        <div style="font-size:24px;font-weight:650">358,50 ₺</div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div style="font-weight:650;font-size:13px">Yeni işlem · ASELS</div>
+        <div class="toggle"><div class="on">Alış</div><div>Satış</div></div>
+        <div class="f"><span class="muted">Tarih</span><b>21 Ara 2026</b></div>
+        <div class="f"><span class="muted">Adet</span><b>50</b></div>
+        <div class="f"><span class="muted">Birim fiyat</span><b>358,50 ₺</b></div>
+        <div class="f"><span class="muted">Komisyon</span><b>7,50 ₺</b></div>
+        <div class="total"><span class="muted">Toplam tutar</span><b>17.932,50 ₺</b></div>
+        <div class="cta">Kaydet</div>
+      </div>
+    </div>
+    <div class="cap">D · Alttan açılan işlem formu<span>Ayrı sayfa yerine alt panel. Sembol ve güncel fiyat hazır dolu gelir, toplam anında görünür.</span></div>
+  </div>
+</div>
+
+<div class="flow">
+  <div>
+    <h2>Şimdiki akış</h2>
+    <span class="node tab">Portföy</span><span class="node tab">Ara</span><span class="node tab">İşlemler</span><span class="node tab">Takip</span><span class="node tab">Ayarlar</span>
+    <div style="margin-top:8px">
+      <span class="node">Portföy</span><span class="arrow">→</span><span class="node hid">Performans (kısayol)</span><br>
+      <span class="node">İşlemler</span><span class="arrow">→</span><span class="node hid">Yeni işlem (ayrı sayfa)</span><span class="arrow">→</span><span class="node">İşlemler</span><br>
+      <span class="node">Ara / Takip</span><span class="arrow">→</span><span class="node">Hisse detay</span><span class="arrow">→</span><span class="node hid">işlem eklemek için geri dön</span>
+    </div>
+    <p>5 sekme; Ara ve Takip aynı işi yapan iki ayrı yer. Performans gizli. İşlem eklemek tam sayfa ve hisse detayından doğrudan yapılamıyor.</p>
+  </div>
+  <div>
+    <h2>Önerilen akış</h2>
+    <span class="node tab">Portföy</span><span class="node tab">Piyasa</span><span class="node tab">İşlemler</span><span class="node tab">Profil</span>
+    <div style="margin-top:8px">
+      <span class="node">Portföy</span><span class="arrow">→</span><span class="node new">mini grafik</span><span class="arrow">→</span><span class="node">Performans</span><br>
+      <span class="node">Piyasa</span><span class="arrow">→</span><span class="node">Hisse detay</span><span class="arrow">→</span><span class="node new">Al / Sat paneli</span><br>
+      <span class="node">Her yerde "+ İşlem"</span><span class="arrow">→</span><span class="node new">Aynı alt panel</span><span class="arrow">→</span><span class="node">bulunduğun ekranda kal</span>
+    </div>
+    <p>4 sekme. İşlem eklemek her ekrandan tek panelle yapılır ve kullanıcı bulunduğu yerden kopmaz. Performans ana ekranda görünür.</p>
+  </div>
+</div>
+</body>
+</html>
