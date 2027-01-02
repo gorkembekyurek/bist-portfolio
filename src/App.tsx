@@ -33,6 +33,8 @@ import PerformancePage from './pages/PerformancePage';
 import AlertMonitor from './components/AlertMonitor';
 import TabBarScrollBehavior from './components/TabBarScrollBehavior';
 import TabTransition from './components/TabTransition';
+import TabPressQueue from './components/TabPressQueue';
+import AppRouter from './components/AppRouter';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -109,9 +111,10 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <IonReactRouter>
+    <AppRouter>
       <TabBarScrollBehavior />
       <TabTransition />
+      <TabPressQueue />
       <IonRouterOutlet>
         <Route
           path="/"
@@ -173,7 +176,7 @@ const AppContent: React.FC = () => {
           )}
         />
       </IonRouterOutlet>
-    </IonReactRouter>
+    </AppRouter>
   );
 };
 

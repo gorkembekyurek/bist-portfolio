@@ -170,6 +170,8 @@ ion-tab-bar.floating-tab-bar{
   --color:#fff;--color-selected:#fff;background:var(--brand-gradient)!important;box-shadow:0 6px 16px #7b5cff55}
 .floating-tab-bar ion-tab-button.dock-add ion-icon{font-size:26px;margin:0}
 ion-tab-bar.floating-tab-bar.is-scroll-hidden{transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;pointer-events:none}
+/* The app has its own back swipe; the browser's would go back a second time. */
+html,body{overscroll-behavior-x:none}
 ion-tabs ion-content{--padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 /* Colour fade of the selected button; the page slide and the icon pulse are in TabTransition.tsx. */
 .floating-tab-bar ion-tab-button{transition:color .18s ease-out}
