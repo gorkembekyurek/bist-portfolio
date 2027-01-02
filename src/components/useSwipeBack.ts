@@ -5,8 +5,8 @@ import { useIonRouter } from '@ionic/react';
 export function useSwipeBack(fallback = '/portfolio') {
   const router = useIonRouter();
   const swipeStart = useRef<{ x: number; y: number; time: number; id: number } | null>(null);
-  // Ionic has its own back swipe from the left edge. It may or may not react (its two nested outlets compete for the
-  // gesture), so watch for the page change it starts: when it does, going back here too would skip a page.
+  // Ionic has its own back swipe from the left edge. It may or may not react (only with a page it still holds to go back
+  // to), so watch for the page change it starts: when it does, going back here too would skip a page.
   const ionicSwiping = useRef(false);
   const stopWatching = useRef(() => {});
   const watchIonic = (page: Element) => {

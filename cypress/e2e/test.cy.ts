@@ -556,8 +556,8 @@ describe('Portfolio transaction workflows', () => {
           return held;
         })();
       });
-      /** From the left edge across most of the screen, at the height of the page heading. */
-      const edgeSwipe = () => finger(() => Array.from({ length: 9 }, (_, step): [number, number] => [20 + 35 * step, 150]));
+      /** From the left edge across most of the screen, by default at the height of the page heading. */
+      const edgeSwipe = (height = 150) => finger(() => Array.from({ length: 9 }, (_, step): [number, number] => [20 + 35 * step, height]));
       const fingerTap = (selector: string) => finger(app => {
         const box = app.document.querySelector(selector)!.getBoundingClientRect();
         return [[box.left + box.width / 2, box.top + box.height / 2]];
@@ -587,12 +587,23 @@ describe('Portfolio transaction workflows', () => {
         cy.location('pathname').should('eq', path);
       };
 
-      // Which of the two nested router outlets takes the gesture differs from one page load to the next, hence the repeats.
+      // Whether Ionic's own back swipe takes the gesture can differ from one page load to the next, hence the repeats.
       it('goes back exactly one page on an edge swipe from the import page', () => {
         const round = (number: number, attempt = 1) => {
           if (number > 6) return;
           openImportFromPortfolioTab();
-          edgeSwipe().then(held => {
+          const reopened = number % 2 === 0;
+          if (reopened) {
+            cy.get('ion-tab-button[tab="portfolio"]').click();
+            settledAway(CSV);
+            cy.get('ion-tab-button[tab="transactions"]').click();
+            onImport();
+            settledAway('.home-content');
+          }
+          // The browser's own back swipe would go back a second time.
+          cy.get('html').should('have.css', 'overscroll-behavior-x', 'none');
+          // Lower down the page itself never sees the end of the swipe, so there only Ionic can answer it.
+          edgeSwipe(reopened ? 420 : 150).then(held => {
             // A swipe the page saw as slower than the app accepts (900 ms) says nothing about the app: swipe again.
             if (held >= 900) {
               expect(attempt, `dokunma olayları art arda geç ulaştı (${held} ms)`).to.be.below(3);
@@ -1207,7 +1218,7 @@ describe('Portfolio transaction workflows', () => {
           });
           cy.then(() => { whenPageMoves = undefined; animation!.play(); });
           resting(tab);
-          // Compared with the same page at rest: a long e-mail address already makes Settings wider than 360px on its own.
+          // Compared with the same page at rest, so that only what the slide itself adds counts.
           cy.document().should(doc => expect(heldWidth, `${width}px ${tab}: geçişin eklediği yatay kaydırma yok`).to.be.at.most(sideways(shownPages(doc)[0]).scrollWidth));
         };
 
@@ -1229,5 +1240,105 @@ describe('Portfolio transaction workflows', () => {
         expectFits(TX);
       });
     });
+  });
+
+  describe('the address and the page on screen', () => {
+    const PAGES = 'ion-tabs ion-router-outlet > .ion-page';
+    const tab = (name: string) => cy.get(`ion-tab-button[tab="${name}"]`).click();
+    /** The address names the only page that can be seen. */
+    const onScreen = (path: string, content: string) => {
+      cy.location('pathname').should('eq', path);
+      cy.document().should(doc => {
+        const shown = Array.from(doc.querySelectorAll(`${PAGES}:not(.ion-page-hidden)`));
+        expect(shown, 'görünen sayfa').to.have.length(1);
+        expect(shown[0].classList.contains('ion-page-invisible'), 'geçiş bitti').to.equal(false);
+        expect(shown[0].querySelector(content), `${path} sayfası görünüyor`).not.to.equal(null);
+      });
+    };
+    afterEach(() => { devtools('Emulation.setCPUThrottlingRate', { rate: 1 }); });
+
+    it('stay the same page when going back or forward with the browser', () => {
+      seed([['buy', '2026-01-05', 'THYAO', 10, 100, 0]]);
+      cy.viewport(390, 844);
+      visit('/settings');
+      const still = { scrollBehavior: false } as const; // scrolling to the element first would hide the menu
+      cy.contains('ion-item', 'Uygulama Ayarları').click(still);
+      onScreen('/app-settings', '.app-settings-section');
+      tab('transactions');
+      onScreen('/transactions', TX);
+      tab('settings');
+      onScreen('/settings', '.settings-content');
+      cy.go('back'); // Settings was opened from its tab, not from the page that once led there
+      onScreen('/transactions', TX);
+      cy.go('back');
+      onScreen('/app-settings', '.app-settings-section');
+      cy.go('back');
+      onScreen('/settings', '.settings-content');
+
+      tab('portfolio');
+      onScreen('/portfolio', '.home-content');
+      cy.get('.home-row').click(still);
+      onScreen('/stock/THYAO', '.sd-price-card');
+      cy.contains(`${PAGES}:not(.ion-page-hidden) ion-button`, 'İşlem geçmişi').click(still);
+      onScreen('/transactions', TX);
+      cy.go('back');
+      onScreen('/stock/THYAO', '.sd-price-card');
+      cy.go('forward');
+      onScreen('/transactions', TX);
+
+      // the import page, left and reopened from the menu
+      openImport();
+      tab('portfolio');
+      onScreen('/portfolio', '.home-content');
+      tab('transactions');
+      onScreen('/transactions/import', CSV);
+      cy.go('back');
+      onScreen('/portfolio', '.home-content');
+      tab('transactions'); // the tab remembers where it was left; pressing it again leads to its first page
+      onScreen('/transactions/import', CSV);
+      tab('transactions');
+      onScreen('/transactions', TX);
+    });
+
+    it('stay the same page when the menu is pressed faster than a slow phone can follow', () => {
+      cy.viewport(390, 844);
+      [1, 2, 3].forEach(() => {
+        visit('/portfolio');
+        onScreen('/portfolio', '.home-content');
+        devtools('Emulation.setCPUThrottlingRate', { rate: 6 });
+        cy.window().then(win => new Cypress.Promise<void>(done => {
+          const presses = ['watchlist', 'transactions', 'portfolio', 'transactions', 'settings'];
+          presses.forEach((name, index) => win.setTimeout(() => {
+            win.document.querySelector<HTMLElement>(`ion-tab-button[tab="${name}"]`)!.click();
+            if (index === presses.length - 1) done();
+          }, index * 60));
+        }));
+        onScreen('/settings', '.settings-content');
+        cy.wait(1000); // nothing to wait for: the screen must not change again
+        onScreen('/settings', '.settings-content');
+        devtools('Emulation.setCPUThrottlingRate', { rate: 1 });
+        tab('watchlist');
+        onScreen('/watchlist', '.tab-heading-actions');
+      });
+    });
+  });
+
+  it('keeps a long e-mail address inside the settings card', () => {
+    const email = `cok.uzun.bir.eposta.adresi.${Date.now()}@ornekposta.test`;
+    cy.then(() => cy.request({ method: 'PUT', url: '/api/auth/profile', headers: { Authorization: `Bearer ${token}` }, body: { email, firstName: 'Test', lastName: 'Kullanıcı' } }));
+    phoneScrollbars(true);
+    visit('/settings');
+    [320, 360, 390].forEach(width => {
+      cy.viewport(width, 844);
+      cy.contains('.settings-username', email).should('be.visible').and($email => {
+        const card = $email.closest('.settings-profile-card')[0].getBoundingClientRect(), box = $email[0].getBoundingClientRect();
+        expect(box.left, `${width}px: kartın solunda`).to.be.at.least(card.left);
+        expect(box.right, `${width}px: kartın sağında`).to.be.at.most(card.right);
+        expect($email[0].scrollWidth, `${width}px: kesik değil`).to.be.at.most($email[0].clientWidth);
+        const scroller = $email.closest('ion-content')[0].shadowRoot!.querySelector<HTMLElement>('.inner-scroll')!;
+        expect(scroller.scrollWidth, `${width}px: yatay kaydırma`).to.be.at.most(width);
+      });
+    });
+    phoneScrollbars(false);
   });
 });
