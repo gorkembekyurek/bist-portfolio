@@ -973,4 +973,261 @@ describe('Portfolio transaction workflows', () => {
       });
     });
   });
+
+  describe('the slide between the bottom menu tabs', () => {
+    type Tab = 'portfolio' | 'watchlist' | 'transactions' | 'settings';
+    type Motion = { target: Element; frames: ComputedKeyframe[]; duration: number; animation: Animation };
+    /** Something only that tab's first page has. */
+    const MARK: Record<Tab, string> = { portfolio: '.home-content', watchlist: '.tab-heading-actions', transactions: TX, settings: '.settings-content' };
+    let motions: Motion[] = [];
+    let whenPageMoves: ((animation: Animation) => void) | undefined;
+    const reducedMotion = (value: 'reduce' | 'no-preference') =>
+      devtools('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+
+    beforeEach(() => {
+      motions = [];
+      whenPageMoves = undefined;
+      reducedMotion('no-preference'); // whatever the computer running the tests is set to
+      cy.viewport(390, 844);
+      // Every animation started by script is noted down, and still runs as it would.
+      cy.on('window:before:load', win => {
+        const animate = win.Element.prototype.animate;
+        win.Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+          const animation = animate.apply(this, args);
+          const effect = animation.effect as KeyframeEffect;
+          motions.push({ target: this, frames: effect.getKeyframes(), duration: Number(effect.getComputedTiming().endTime), animation });
+          if (this.classList.contains('ion-page')) whenPageMoves?.(animation);
+          return animation;
+        };
+      });
+    });
+    afterEach(() => {
+      devtools('Emulation.setEmulatedMedia', { features: [] });
+      phoneScrollbars(false);
+    });
+
+    const tabButton = (tab: Tab | 'add') => cy.get(`ion-tab-button[tab="${tab}"]`);
+    const allPages = (doc: Document) => Array.from(doc.querySelectorAll<HTMLElement>('ion-tabs ion-router-outlet > .ion-page'));
+    /** What the user can see: Ionic hides the page that was left once it has finished with it. */
+    const shownPages = (doc: Document) => allPages(doc).filter(page => !page.classList.contains('ion-page-hidden'));
+    const pageMotions = () => motions.filter(motion => motion.target.classList.contains('ion-page'));
+    /** How far to the side a page starts, in pixels. Ionic's own forward and back transitions move in percentages. */
+    const startShift = (motion: Motion) => Number(/^translateX\((-?[\d.]+)px\)$/.exec(String(motion.frames[0].transform))?.[1] ?? 0);
+    const slides = () => pageMotions().filter(motion => startShift(motion) !== 0);
+    const forgetMotions = () => cy.then(() => { motions = []; });
+
+    /** The tab's page is the only one shown, and no page is left see-through, shifted or still animating. */
+    const resting = (tab: Tab) => {
+      cy.location('pathname').should('eq', `/${tab}`);
+      tabButton(tab).should('have.class', 'tab-selected');
+      cy.document().should(doc => {
+        const shown = shownPages(doc);
+        expect(shown, 'görünen sayfa').to.have.length(1);
+        expect(shown[0].querySelector(MARK[tab]), `${tab} sayfası görünüyor`).not.to.equal(null);
+        const style = doc.defaultView!.getComputedStyle(shown[0]);
+        expect([style.transform, style.opacity], 'sayfa yerinde ve opak').to.deep.equal(['none', '1']);
+        allPages(doc).forEach(page => {
+          expect(page.getAnimations(), 'süren animasyon').to.have.length(0);
+          expect([page.style.transform, page.style.opacity], 'kalan satır içi stil').to.deep.equal(['', '']);
+        });
+      });
+    };
+    /** Exactly one short slide-and-fade, on the page that comes in, from the side of the pressed button. */
+    const slideTo = (tab: Tab, side: 1 | -1) => {
+      forgetMotions();
+      tabButton(tab).click();
+      resting(tab);
+      cy.document().then(doc => {
+        expect(pageMotions(), `${tab}: sayfa animasyonu sayısı`).to.have.length(1);
+        const [motion] = pageMotions();
+        expect(motion.target, 'giren sayfada').to.equal(shownPages(doc)[0]);
+        expect(motion.animation.playState, 'yarıda kesilmedi').to.equal('finished');
+        expect(motion.duration, 'süre (ms)').to.be.greaterThan(0).and.at.most(220);
+        expect(Math.sign(startShift(motion)), `${tab}: yön`).to.equal(side);
+        expect(Math.abs(startShift(motion)), 'kayma (px)').to.be.at.most(16);
+        const first = motion.frames[0], last = motion.frames[motion.frames.length - 1];
+        expect([first.opacity, last.opacity, last.transform]).to.deep.equal(['0', '1', 'none']);
+        const icons = motions.filter(other => other.target.tagName === 'ION-ICON');
+        expect(icons.map(icon => icon.target.closest('ion-tab-button')?.getAttribute('tab')), 'basılan simge').to.deep.equal([tab]);
+        expect(icons[0].duration, 'simge süresi (ms)').to.be.at.most(220);
+      });
+    };
+
+    it('slides every tab switch in from the side of the pressed button and leaves nothing behind', () => {
+      visit('/portfolio');
+      resting('portfolio');
+      cy.then(() => expect(slides(), 'ilk açılışta kayma yok').to.have.length(0));
+      // all twelve ways of going from one of the four tabs to another
+      const route: [Tab, 1 | -1][] = [['watchlist', 1], ['portfolio', -1], ['transactions', 1], ['portfolio', -1], ['settings', 1], ['watchlist', -1],
+        ['transactions', 1], ['watchlist', -1], ['settings', 1], ['transactions', -1], ['settings', 1], ['portfolio', -1]];
+      route.forEach(([tab, side]) => slideTo(tab, side));
+    });
+
+    it('does not slide for "+", pages inside a tab, the selected button or reduced motion', () => {
+      cy.intercept('GET', '**/api/portfolio/performance', { points: [], warnings: [] });
+      seed([['buy', '2026-01-05', 'THYAO', 10, 100, 0]]);
+      visit('/portfolio');
+      cy.get('.home-row').should('be.visible');
+      resting('portfolio');
+      /** Does something, waits until it has arrived, and expects no page to have slid. */
+      const still = (what: string, act: () => unknown, arrived: () => unknown) => {
+        forgetMotions();
+        act();
+        arrived();
+        cy.then(() => expect(slides(), what).to.have.length(0));
+      };
+      const onlyShown = (path: string, selector: string) => () => {
+        cy.location('pathname').should('eq', path);
+        cy.document().should(doc => {
+          const shown = shownPages(doc);
+          expect(shown, 'görünen sayfa').to.have.length(1);
+          expect(shown[0].querySelector(selector), selector).not.to.equal(null);
+        });
+      };
+
+      forgetMotions();
+      tabButton('portfolio').click();
+      cy.wait(300); // nothing to wait for: the press must not start anything
+      cy.then(() => expect(motions, 'seçili sekmeye basınca hiç animasyon yok').to.have.length(0));
+      resting('portfolio');
+
+      still('"+" açılışı', () => tabButton('add').click(), onlyShown('/add', 'input[list="trade-symbols"]'));
+      still('"+" çıkışı, aynı sekmeye', () => tabButton('portfolio').click(), () => resting('portfolio'));
+      still('"+" açılışı', () => tabButton('add').click(), onlyShown('/add', 'input[list="trade-symbols"]'));
+      still('"+" çıkışı, başka sekmeye', () => tabButton('settings').click(), () => resting('settings'));
+      slideTo('portfolio', -1);
+
+      const openStock = () => cy.get('.home-row').click();
+      still('hisse detayına giriş', openStock, onlyShown('/stock/THYAO', '.sd-price-card'));
+      still('hisse detayından geri', () => cy.get('.ion-page:not(.ion-page-hidden) ion-toolbar ion-buttons[slot="start"] ion-button').click(), () => resting('portfolio'));
+      still('hisse detayına giriş', openStock, onlyShown('/stock/THYAO', '.sd-price-card'));
+      slideTo('watchlist', 1); // from the stock page the tab that led there counts as the one being left
+
+      slideTo('transactions', 1);
+      still('CSV sayfasına giriş', () => openImport(), () => onImport());
+      still('CSV sayfasından geri düğmesi', () => cy.get(`${CSV} ${BACK}`).click(), onlyShown('/transactions', TX));
+      still('CSV sayfasına giriş', () => openImport(), () => onImport());
+      still('CSV sayfasından kaydırarak geri', () => swipeRight(`${CSV} .tx-head`), onlyShown('/transactions', TX));
+
+      slideTo('portfolio', -1);
+      still('Performans sayfasına giriş', () => cy.contains('ion-button', 'Performans grafiği').click(), onlyShown('/performance', '.performance-swipe-area'));
+      still('Performans sayfasından geri', () => cy.get(`.performance-content ${BACK}`).filter(':visible').click(), () => resting('portfolio'));
+      still('sayfa içindeki Ayarlar düğmesi', () => cy.get('.home-avatar').click(), () => resting('settings'));
+      slideTo('portfolio', -1);
+
+      // with reduced motion neither the page nor the icon moves, and the colour changes at once
+      reducedMotion('reduce');
+      (['watchlist', 'transactions', 'settings', 'portfolio'] as Tab[]).forEach(tab => {
+        forgetMotions();
+        tabButton(tab).click();
+        resting(tab);
+        cy.then(() => expect(motions, `azaltılmış hareket: ${tab}`).to.have.length(0));
+      });
+      tabButton('portfolio').should('have.css', 'transition-duration', '0s');
+      // and the setting is followed again as soon as it is switched back, without a reload
+      reducedMotion('no-preference');
+      tabButton('portfolio').should('have.css', 'transition-duration', '0.18s');
+      slideTo('settings', 1);
+    });
+
+    it('lands on the last pressed tab when the buttons are pressed in quick succession', () => {
+      visit('/portfolio');
+      resting('portfolio');
+      // every page once, so that the quick presses meet pages that exist as well as the speed of the app itself
+      slideTo('watchlist', 1);
+      slideTo('portfolio', -1);
+      const burst = (gap: number, tabs: Tab[]) => {
+        cy.window().then(win => new Cypress.Promise<void>(done => {
+          tabs.forEach((tab, index) => win.setTimeout(() => {
+            const button = win.document.querySelector<HTMLElement>(`ion-tab-button[tab="${tab}"]`)!;
+            button.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, composed: true }));
+            button.click();
+            if (index === tabs.length - 1) done();
+          }, index * gap));
+        }));
+        cy.wait(600); // nothing to wait for: the screen must not change again once the presses are over
+        resting(tabs[tabs.length - 1]);
+      };
+      burst(60, ['watchlist', 'transactions', 'settings', 'watchlist', 'transactions']);
+      slideTo('settings', 1); // the next ordinary switch still knows where it comes from
+      burst(60, ['portfolio', 'transactions', 'watchlist', 'settings', 'portfolio']);
+      slideTo('watchlist', 1);
+      burst(150, ['transactions', 'settings', 'portfolio', 'transactions', 'settings']);
+      slideTo('transactions', -1);
+      burst(150, ['watchlist', 'settings', 'transactions', 'portfolio']);
+      slideTo('settings', 1);
+    });
+
+    it('can be used while the page slides in, keeps the scroll position and never scrolls sideways', () => {
+      seed([['buy', '2026-01-05', 'THYAO', 10, 100, 0], ...Array.from({ length: 13 }, (_, i): Seed => ['buy', '2026-01-06', 'ASELS', 1, 10 + i, 0])]);
+      phoneScrollbars(true);
+      visit('/transactions');
+      rows().should('have.length', 14);
+      resting('transactions');
+      const scroller = (doc: Document, content: string) => doc.querySelector(content)!.shadowRoot!.querySelector<HTMLElement>('.inner-scroll')!;
+      const scrollTo = (top: number) => cy.get(TX).then(async content => { await (content[0] as HTMLIonContentElement).scrollToPoint(0, top, 0); });
+
+      [360, 390].forEach(width => {
+        cy.viewport(width, 844);
+        // down until the menu hides, then up a little so that it comes back while the list stays scrolled
+        scrollTo(0);
+        scrollTo(400);
+        cy.get('.floating-tab-bar').should('have.class', 'is-scroll-hidden');
+        scrollTo(360);
+        cy.get('.floating-tab-bar').should('not.have.class', 'is-scroll-hidden').and('be.visible');
+        cy.document().should(doc => expect(scroller(doc, TX).scrollTop).to.equal(360));
+
+        /** Switches tabs with the slide held at its first frame, and looks at the screen as it is at that moment. */
+        const sideways = (page: HTMLElement) => page.querySelector('ion-content')!.shadowRoot!.querySelector<HTMLElement>('.inner-scroll')!;
+        const held = (tab: Tab, during: (doc: Document, page: HTMLElement) => void = () => {}) => {
+          let animation: Animation | undefined;
+          let heldWidth = 0;
+          cy.then(() => {
+            motions = [];
+            whenPageMoves = started => { animation = started; started.pause(); started.currentTime = 0; };
+          });
+          tabButton(tab).click();
+          cy.document().should(doc => {
+            const shown = shownPages(doc);
+            expect(shown, 'görünen sayfa').to.have.length(1);
+            expect(shown[0].querySelector(MARK[tab]), `${tab} sayfası`).not.to.equal(null);
+            expect(animation?.playState, 'geçişin ortasında').to.equal('paused');
+          });
+          cy.document().then(doc => {
+            const page = shownPages(doc)[0];
+            const view = doc.defaultView!;
+            expect(view.getComputedStyle(page).transform, 'sayfa henüz yerinde değil').not.to.equal('none');
+            expect(doc.documentElement.scrollWidth, `${width}px belge genişliği`).to.be.at.most(width);
+            expect(doc.body.scrollWidth, `${width}px gövde genişliği`).to.be.at.most(width);
+            for (let element = page.parentElement; element; element = element.parentElement) {
+              if (['auto', 'scroll'].includes(view.getComputedStyle(element).overflowX)) expect(element.scrollWidth, `${element.tagName} yatay kaydırma`).to.be.at.most(element.clientWidth);
+            }
+            heldWidth = sideways(page).scrollWidth;
+            during(doc, page);
+          });
+          cy.then(() => { whenPageMoves = undefined; animation!.play(); });
+          resting(tab);
+          // Compared with the same page at rest: a long e-mail address already makes Settings wider than 360px on its own.
+          cy.document().should(doc => expect(heldWidth, `${width}px ${tab}: geçişin eklediği yatay kaydırma yok`).to.be.at.most(sideways(shownPages(doc)[0]).scrollWidth));
+        };
+
+        // moving left in the menu, then right: the page starts once on each side of its place
+        held('watchlist', (doc, page) => {
+          // what a finger would hit in the middle of the button, while the page is still on its way in
+          const button = page.querySelector<HTMLElement>('.tab-heading-actions ion-button')!;
+          const box = button.getBoundingClientRect();
+          const hit = doc.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) as HTMLElement;
+          expect(button.contains(hit), 'düğme basılabilir').to.equal(true);
+          const open = () => page.querySelector('.watchlist-add-panel') !== null;
+          const before = open();
+          hit.click();
+          cy.wrap(null).should(() => expect(open(), 'basış sayfayı değiştirdi').to.equal(!before));
+        });
+        held('settings');
+        held('transactions', doc => expect(scroller(doc, TX).scrollTop, 'geçiş sırasında kaydırma konumu').to.equal(360));
+        cy.document().should(doc => expect(scroller(doc, TX).scrollTop, 'sekmeye dönünce kaydırma konumu').to.equal(360));
+        expectFits(TX);
+      });
+    });
+  });
 });
