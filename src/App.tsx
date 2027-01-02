@@ -32,6 +32,7 @@ import CsvImportPage from './pages/CsvImportPage';
 import PerformancePage from './pages/PerformancePage';
 import AlertMonitor from './components/AlertMonitor';
 import TabBarScrollBehavior from './components/TabBarScrollBehavior';
+import TabTransition from './components/TabTransition';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -110,6 +111,7 @@ const AppContent: React.FC = () => {
   return (
     <IonReactRouter>
       <TabBarScrollBehavior />
+      <TabTransition />
       <IonRouterOutlet>
         <Route
           path="/"

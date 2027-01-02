@@ -171,7 +171,9 @@ ion-tab-bar.floating-tab-bar{
 .floating-tab-bar ion-tab-button.dock-add ion-icon{font-size:26px;margin:0}
 ion-tab-bar.floating-tab-bar.is-scroll-hidden{transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;pointer-events:none}
 ion-tabs ion-content{--padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-@media(prefers-reduced-motion:reduce){ion-tab-bar.floating-tab-bar{transition:none}}
+/* Colour fade of the selected button; the page slide and the icon pulse are in TabTransition.tsx. */
+.floating-tab-bar ion-tab-button{transition:color .18s ease-out}
+@media(prefers-reduced-motion:reduce){ion-tab-bar.floating-tab-bar,.floating-tab-bar ion-tab-button{transition:none}}
 
 /* Range buttons (performance page and home chart). */
 .range-segment ion-segment-button{--indicator-color:var(--ion-text-color)}
